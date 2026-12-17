@@ -1,4 +1,4 @@
-@model EligibilityPageViewModel
+﻿@model EligibilityPageViewModel
 @{
     ViewData["Title"] = "Eligibility Checker";
     var countries = ViewBag.Countries as List<string> ?? new();
@@ -106,3 +106,4 @@
         <p class="input-hint mt-3">Borderline = within 0.30 CGPA, 0.5 IELTS band, 10 TOEFL points or 15% tuition of the requirement. Missing a hard bar (e.g. CGPA by more than 0.30) makes the result Not eligible.</p>
     }
 </div>
+

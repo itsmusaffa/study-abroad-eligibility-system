@@ -1,4 +1,4 @@
-@model List<Shortlist>
+﻿@model List<Shortlist>
 @{
     ViewData["Title"] = "Compare programs";
     var evals = ViewBag.Evaluations as Dictionary<int, EligibilityReport> ?? new();
@@ -99,3 +99,4 @@
         <a asp-action="Index" class="btn btn-outline-secondary mt-1">← Back to shortlist</a>
     }
 </div>
+

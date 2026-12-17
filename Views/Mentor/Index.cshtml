@@ -1,4 +1,4 @@
-@model IEnumerable<StudyAbroad.Models.Mentor>
+﻿@model IEnumerable<StudyAbroad.Models.Mentor>
 
 @{
     ViewData["Title"] = "Find a Mentor";
@@ -24,30 +24,43 @@
         background-color: var(--sa-cream);
     }
 
-    .sa-mentor-hero {
-        background: linear-gradient(135deg, #0c2340 0%, #122d50 65%, #1a3c66 100%);
-        border-radius: 1rem;
-        border: 1px solid rgba(240, 180, 41, 0.25);
+        .sa-mentor-hero {
+        background: linear-gradient(135deg, #0b1f3a 0%, #13315c 55%, #1b4965 100%);
+        border-radius: 1.25rem;
+        border: 1px solid rgba(240, 180, 41, 0.35);
+        box-shadow: 0 12px 30px rgba(11, 31, 58, 0.18);
         color: #ffffff;
+        position: relative;
+        overflow: hidden;
     }
 
     .sa-serif {
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        letter-spacing: -0.5px;
     }
 
     .sa-eyebrow {
         background: rgba(240, 180, 41, 0.16);
         color: var(--sa-gold);
-        border: 1px solid rgba(240, 180, 41, 0.35);
+        border: 1px solid rgba(240, 180, 41, 0.45);
         font-size: 0.78rem;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.04em;
     }
 
     .sa-step-card {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 0.75rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
+        border-radius: 0.85rem;
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
+
+    .sa-step-card:hover {
+        transform: translateY(-4px);
+        background: rgba(255, 255, 255, 0.13);
+        border-color: var(--sa-gold);
+    }
+
 
     .sa-step-num {
         color: var(--sa-gold);
@@ -145,37 +158,46 @@
 </style>
 
 <div class="container py-4">
+    @{ var isMentor = Context.Session.GetInt32("MentorId") != null; }
 
     <!-- Synced Navy & Gold 3-Step Hero Banner -->
     <div class="sa-mentor-hero p-4 p-md-5 mb-4 shadow-sm">
         <div class="row align-items-center g-4">
             <div class="col-lg-5">
-                <span class="badge sa-eyebrow rounded-pill px-3 py-2 mb-3">
-                    Verified Student &amp; Alumni Mentors
+                <span class="badge rounded-pill sa-eyebrow px-3 py-1 mb-2">
+                    @(isMentor ? "Mentor Community Directory" : "Verified Student & Alumni Mentors")
                 </span>
-                <h1 class="h2 sa-serif fw-bold mb-2 text-white">Find a Study Abroad Mentor</h1>
+                <h1 class="h2 sa-serif fw-bold mb-2 text-white">
+                    @(isMentor ? "Fellow Mentors & Network" : "Find a Study Abroad Mentor")
+                </h1>
                 <p class="mb-0" style="color: rgba(255,255,255,0.78); font-size: 0.95rem;">
-                    Connect with Bangladeshi seniors currently studying or working abroad for practical help with admissions, SOPs, scholarships, and visas.
+                    @(isMentor
+                        ? "Explore fellow mentors on the platform, manage your consultation availability, and respond to student session requests."
+                        : "Connect with Bangladeshi seniors currently studying or working abroad for practical help with admissions, SOPs, scholarships, and visas.")
                 </p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (isMentor)
+                    {
+                        <a asp-action="Profile" class="btn btn-warning fw-bold text-dark px-3 py-2 shadow-sm">
+                            📊 My Mentor Dashboard
+                        </a>
+                        <a asp-action="MentorBookings" class="btn btn-outline-light fw-semibold px-3 py-2">
+                            📅 Student Session Requests
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="MyBookings" class="btn btn-warning fw-bold text-dark px-3 py-2 shadow-sm">
+                            📅 My Bookings &amp; Chat
+                        </a>
+                        <a asp-action="Register" class="btn btn-outline-light fw-semibold px-3 py-2">
+                            🎓 Become a Mentor
+                        </a>
+                    }
+                </div>
             </div>
-            <div class="col-lg-7">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <div class="sa-step-card p-3 h-100">
-                            <div class="sa-step-num mb-1">01 &middot; Filter</div>
-                            <div class="small" style="color: rgba(255,255,255,0.82);">
-                                Pick your target country or search by expertise like SOP, APS, or F-1 visa.
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="sa-step-card p-3 h-100">
-                            <div class="sa-step-num mb-1">02 &middot; Compare</div>
-                            <div class="small" style="color: rgba(255,255,255,0.82);">
-                                Check each mentor's bio, hourly fee (many are free), and student reviews.
-                            </div>
-                        </div>
-                    </div>
+
+
                     <div class="col-md-4">
                         <div class="sa-step-card p-3 h-100">
                             <div class="sa-step-num mb-1">03 &middot; Book or Chat</div>

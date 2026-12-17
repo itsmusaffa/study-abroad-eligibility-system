@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Home";
     var isAuth = User.Identity?.IsAuthenticated == true;
     var featuredCountries = ViewBag.FeaturedCountries as List<Country> ?? new();
@@ -190,3 +190,4 @@
         <p class="small text-muted-2 mt-3 mb-0">Demo login — student: <span class="kbd-demo">demo@iubat.edu</span> / <span class="kbd-demo">Student@123</span> &nbsp;·&nbsp; admin: <span class="kbd-demo">admin@iubat.edu</span> / <span class="kbd-demo">Admin@123</span></p>
     </div>
 </section>
+

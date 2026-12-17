@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @{
@@ -26,15 +26,13 @@
 </head>
 <body>
     <!-- Top info bar -->
-    <div class="topbar">
-        <div class="container d-flex justify-content-between align-items-center gap-3 flex-wrap">
-            <div class="d-flex align-items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zM1.5 8a6.5 6.5 0 1 1 13 0c0 .9-.18 1.74-.5 2.5l-2.79-.7a.9.9 0 0 0-.95-.72H9.4a.9.9 0 0 0-.9.9v1.77c-.23.03-.46.05-.7.05-.35 0-.68-.02-1-.07V9.4a.9.9 0 0 0-.9-.9H3.04A6.6 6.6 0 0 1 1.5 8z"/></svg>
-                <span>CSE 4339/4340 — IUBAT Department of Computer Science &amp; Engineering</span>
+    <div class="topbar py-1" style="background-color: #07172b; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.78rem;">
+        <div class="container d-flex justify-content-between align-items-center text-light">
+            <div class="opacity-75">
+                🌍 Global Higher Education &amp; Visa Guidance Platform
             </div>
-            <div class="d-none d-md-flex align-items-center gap-2">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3a2 2 0 0 1 2-2h1.5a1 1 0 0 1 .95.68l.74 2.2a1 1 0 0 1-.29 1.08l-.9.76a.6.6 0 0 0-.19.66 9.5 9.5 0 0 0 3.28 3.28.6.6 0 0 0 .66-.19l.76-.9a1 1 0 0 1 1.08-.29l2.2.74A1 1 0 0 1 15 11.5V13a2 2 0 0 1-2 2A13.5 13.5 0 0 1 .5 3a2 2 0 0 1 1.5-2z"/></svg>
-                <strong>Study Abroad Guidance &amp; Eligibility System</strong>
+            <div class="text-warning fw-semibold">
+                ✨ Fall 2027 Admissions &amp; Scholarship Finder Open
             </div>
         </div>
     </div>
@@ -42,36 +40,54 @@
     <!-- Main navbar -->
     <nav class="navbar navbar-expand-lg navbar-main sticky-top">
         <div class="container">
-            <a class="navbar-brand-custom" asp-controller="Home" asp-action="Index" asp-area="">
-                <span class="brand-badge" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#241500" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9" fill="#f7d774"/>
-                        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
-                    </svg>
-                </span>
-                <span>
-                    <span class="brand-name">StudyAbroad</span><br />
-                    <span class="brand-sub">Guidance &amp; Eligibility</span>
-                </span>
+            <a class="navbar-brand d-flex align-items-center gap-2 me-4" asp-controller="Home" asp-action="Index" asp-area="">
+                <div class="d-flex align-items-center justify-content-center rounded-3 shadow-sm"
+                     style="width: 38px; height: 38px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #07172b; font-weight: 900; font-size: 1.15rem; letter-spacing: -1px;">
+                    SA
+                </div>
+                <div class="d-flex flex-column lh-1">
+                    <span class="fw-bold text-white" style="font-size: 1.25rem; letter-spacing: -0.3px;">
+                        Study<span style="color: #fbbf24;">Abroad</span>
+                    </span>
+                    <span class="text-uppercase text-light opacity-50" style="font-size: 0.6rem; letter-spacing: 0.16em; margin-top: 2px;">
+                        Global Admissions
+                    </span>
+                </div>
             </a>
+
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd97a" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                           @{
+                var isMentorLoggedIn = Context.Session.GetInt32("MentorId") != null;
+            }
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                @if (isMentorLoggedIn)
+                {
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Profile">Mentor Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="MentorBookings">Session Requests</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
+                }
+                else
+                {
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
                     @if (isStudent)
                     {
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS Prep</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Match</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Shortlist" asp-action="Index">Shortlist</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Index">Find Mentor</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS Prep</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Match</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Shortlist" asp-action="Index">Shortlist</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Index">Find Mentor</a></li>
                     }
-                </ul>
+                }
+            </ul>
+
+
                 <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
                     @if (isAdmin)
                     {
@@ -143,43 +159,7 @@
         @RenderBody()
     </main>
 
-    <footer class="footer-main">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <h6>StudyAbroad</h6>
-                    <p class="mb-2">A rule-based guidance system for Bangladeshi students planning to pursue higher studies abroad — profile, eligibility, cost, shortlist and visa-document tracking in one place.</p>
-                    <p class="mb-0 small">Course project — CSE 4339 / 4340-D (Final Year Design Project)</p>
-                </div>
-                <div class="col-md-2 col-6">
-                    <h6>Explore</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
-                        <li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
-                        <li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-3 col-6">
-                    <h6>Students</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li>
-                        <li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li>
-                        <li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li>
-                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-3">
-                    <h6>Project</h6>
-                    <p class="mb-1 small">Submitted by <strong class="text-white">Musaffa</strong> (ID: 24103069)<br />Supervised by Anamika Rani Nath<br />Department of Computer Science &amp; Engineering,<br />IUBAT — International University of Business Agriculture and Technology</p>
-                </div>
-            </div>
-            <hr class="border-secondary opacity-25 my-3" />
-            <div class="d-flex justify-content-between flex-wrap gap-2 small">
-                <span>&copy; @DateTime.Now.Year StudyAbroad — sample dataset for guidance only. Always verify with the official university &amp; embassy sources.</span>
-                <a asp-controller="Home" asp-action="Privacy">Privacy &amp; data note</a>
-            </div>
-        </div>
-    </footer>
+    <footer class="footer-main"><div class="container"><div class="row g-4"><div class="col-md-4"><h6>StudyAbroad</h6><p class="mb-2">An intelligent higher education guidance platform helping students discover global universities, verify admission eligibility, estimate annual expenses, and track applications seamlessly.</p><p class="mb-0 small">Empowering international education decisions with data-driven precision.</p></div><div class="col-md-2 col-6"><h6>Explore</h6><ul class="list-unstyled mb-0"><li><a asp-area="" asp-controller="Countries" asp-action="Index">Destinations</a></li><li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li><li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li><li><a asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS &amp; TOEFL Prep</a></li></ul></div><div class="col-md-3 col-6"><h6>Student Tools</h6><ul class="list-unstyled mb-0"><li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li><li><a asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Profile Matcher</a></li><li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li><li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li></ul></div><div class="col-md-3"><h6>Support &amp; Legal</h6><ul class="list-unstyled mb-0 small"><li><a asp-area="" asp-controller="Profile" asp-action="Index">Account Settings</a></li><li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li><li><a asp-area="" asp-controller="Home" asp-action="Privacy">Terms of Service</a></li><li class="mt-2">support@studyabroad.com</li></ul></div></div><hr class="border-secondary opacity-25 my-3" /><div class="d-flex justify-content-between flex-wrap gap-2 small"><span>&copy; @DateTime.Now.Year StudyAbroad Inc. All rights reserved.</span><div><a asp-area="" asp-controller="Home" asp-action="Privacy" class="me-3">Privacy &amp; Data Security</a><a asp-area="" asp-controller="Countries" asp-action="Index">Global Directory</a></div></div></div></footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -187,3 +167,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+

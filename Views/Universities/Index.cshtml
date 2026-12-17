@@ -1,4 +1,4 @@
-@model List<Requirement>
+﻿@model List<Requirement>
 @{
     ViewData["Title"] = "Universities";
     var countries = ViewBag.Countries as List<Country> ?? new();
@@ -126,5 +126,6 @@
             </table>
         </div>
     }
-    <p class="input-hint mt-3">Tuition figures are USD per year from the built-in sample dataset (admin-editable). Always confirm on the university's official website.</p>
+    <p class="input-hint mt-3">Estimated annual tuition fees are listed in USD. Please verify exact figures on the official university portal.</p>
 </div>
+

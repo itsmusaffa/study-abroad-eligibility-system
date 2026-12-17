@@ -1,4 +1,4 @@
-@model List<Shortlist>
+﻿@model List<Shortlist>
 @{
     ViewData["Title"] = "My Shortlist";
     var evals = ViewBag.Evaluations as Dictionary<int, EligibilityReport> ?? new();
@@ -102,3 +102,4 @@
 })();
 </script>
 }
+
