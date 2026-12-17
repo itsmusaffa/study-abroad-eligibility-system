@@ -48,10 +48,19 @@
                         <a asp-controller="Profile" asp-action="Index" class="small">Edit in profile →</a>
                     </div>
                 }
-                else
-                {
-                    <div class="alert alert-warning small py-2 mb-0">You are not signed in (or have no profile), so budget checks are hidden. <a asp-controller="Profile" asp-action="Index">Complete your profile</a> to see them.</div>
-                }
+                           else if (User.IsInRole("Admin"))
+            {
+                <div class="alert alert-info small py-2 mb-0">
+                    <strong>Admin Mode:</strong> Viewing standard program cost estimates. <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="fw-bold">Open Admin Panel</a> to edit fees.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning small py-2 mb-0">
+                    You are not signed in (or have no profile), so budget checks are hidden. <a asp-controller="Profile" asp-action="Index" class="fw-bold">Complete your profile</a> to see them.
+                </div>
+            }
+
             </div>
 
             <div class="card-soft p-4 mt-3">

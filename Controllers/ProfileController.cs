@@ -23,6 +23,8 @@ public class ProfileController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
+        if (User.IsInRole("Admin")) return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
         var userId = _userManager.GetUserId(User)!;
         var profile = await _db.StudentProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
 
