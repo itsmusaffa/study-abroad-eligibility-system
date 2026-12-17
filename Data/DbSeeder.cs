@@ -10,6 +10,7 @@ public static class DbSeeder
     public const string AdminPassword = "Admin@123";
     public const string DemoStudentEmail = "demo@iubat.edu";
     public const string DemoStudentPassword = "Student@123";
+    public const string DemoMentorPassword = "Mentor@123";
 
     public static async Task SeedAsync(IServiceProvider services)
     {
@@ -66,6 +67,13 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
+        // Seed sample mentors even if Countries/Universities are already present
+        if (!await db.Mentors.AnyAsync())
+        {
+            SeedMentors(db);
+            await db.SaveChangesAsync();
+        }
+
         if (await db.Countries.AnyAsync()) return; // sample data already seeded
 
         // ---------------- Sample dataset ----------------
@@ -80,6 +88,128 @@ public static class DbSeeder
         await db.SaveChangesAsync();
     }
 
+    private static void SeedMentors(ApplicationDbContext db)
+    {
+        var hasher = new PasswordHasher<Mentor>();
+
+        var tanvir = new Mentor
+        {
+            FullName = "Tanvir Ahmed Chowdhury",
+            Email = "tanvir.mentor@studyabroad.local",
+            Country = "Canada",
+            City = "Winnipeg, MB",
+            Expertise = "CS Admissions & SOP Review",
+            Bio = "MSc in Computer Science graduate from the University of Manitoba and former TA. I help Bangladeshi applicants craft strong SOPs, navigate PAL & GIC paperwork, and plan PGWP-friendly pathways.",
+            HourlyRate = 0,
+            WhatsApp = "+12045550142",
+            Messenger = "tanvir.canada.mentor",
+            IsAvailable = true
+        };
+        tanvir.PasswordHash = hasher.HashPassword(tanvir, DemoMentorPassword);
+
+        var nusrat = new Mentor
+        {
+            FullName = "Nusrat Jahan Mim",
+            Email = "nusrat.mentor@studyabroad.local",
+            Country = "United Kingdom",
+            City = "Manchester",
+            Expertise = "UK Scholarships & CAS",
+            Bio = "Chevening scholar and MSc Data Science alumna at the University of Manchester. I guide students through university shortlisting, CAS letters, IHS payments, and VFS Dhaka visa prep.",
+            HourlyRate = 12,
+            WhatsApp = "+447700900418",
+            Messenger = "nusrat.uk.scholar",
+            IsAvailable = true
+        };
+        nusrat.PasswordHash = hasher.HashPassword(nusrat, DemoMentorPassword);
+
+        var rafiq = new Mentor
+        {
+            FullName = "Rafiqul Islam Siddiqui",
+            Email = "rafiq.mentor@studyabroad.local",
+            Country = "United States",
+            City = "Boston, MA",
+            Expertise = "F-1 Visa & Assistantships",
+            Bio = "Graduate Research Assistant at Northeastern University pursuing MS in CS. I review cold emails to professors, DS-160 forms, and conduct mock F-1 visa interviews tailored for Dhaka embassy applicants.",
+            HourlyRate = 20,
+            WhatsApp = "+16175550193",
+            Messenger = "rafiq.usa.f1",
+            IsAvailable = true
+        };
+        rafiq.PasswordHash = hasher.HashPassword(rafiq, DemoMentorPassword);
+
+        var farhana = new Mentor
+        {
+            FullName = "Farhana Yasmin",
+            Email = "farhana.mentor@studyabroad.local",
+            Country = "Germany",
+            City = "Berlin",
+            Expertise = "German Blocked Account & Visa",
+            Bio = "Master's student in Computer Engineering at TU Berlin with zero tuition fees. I specialize in APS certificate prep, uni-assist applications, Sperrkonto (blocked account) setup, and DAAD motivation letters.",
+            HourlyRate = 0,
+            WhatsApp = "+491515550127",
+            Messenger = "farhana.berlin.aps",
+            IsAvailable = true
+        };
+        farhana.PasswordHash = hasher.HashPassword(farhana, DemoMentorPassword);
+
+        var mehedi = new Mentor
+        {
+            FullName = "Mehedi Hasan",
+            Email = "mehedi.mentor@studyabroad.local",
+            Country = "Australia",
+            City = "Sydney, NSW",
+            Expertise = "GS Statement & Subclass 500 Visa",
+            Bio = "Macquarie University IT postgraduate working part-time as a software developer in Sydney. I help students write authentic Genuine Student (GS) statements, choose OSHC plans, and land merit scholarships.",
+            HourlyRate = 15,
+            WhatsApp = "+61412555084",
+            Messenger = "mehedi.sydney.au",
+            IsAvailable = true
+        };
+        mehedi.PasswordHash = hasher.HashPassword(mehedi, DemoMentorPassword);
+
+        db.Mentors.AddRange(tanvir, nusrat, rafiq, farhana, mehedi);
+        db.SaveChanges(); // generate Mentor IDs before adding ratings
+
+        // Seed realistic ratings so star ratings & review counts appear immediately
+        db.MentorRatings.AddRange(
+            new MentorRating
+            {
+                MentorId = tanvir.Id,
+                Rating = 5,
+                Comment = "Tanvir bhai reviewed my SOP line by line and explained the Manitoba PAL process so clearly. Completely free and super helpful!",
+                CreatedAt = DateTime.UtcNow.AddDays(-18)
+            },
+            new MentorRating
+            {
+                MentorId = tanvir.Id,
+                Rating = 5,
+                Comment = "Helped me shortlist affordable Canadian universities and avoid mistakes in my study permit explanation letter.",
+                CreatedAt = DateTime.UtcNow.AddDays(-7)
+            },
+            new MentorRating
+            {
+                MentorId = nusrat.Id,
+                Rating = 5,
+                Comment = "Nusrat apu's mock scholarship interview questions gave me huge confidence. Worth every dollar!",
+                CreatedAt = DateTime.UtcNow.AddDays(-14)
+            },
+            new MentorRating
+            {
+                MentorId = rafiq.Id,
+                Rating = 4,
+                Comment = "Very practical feedback on my DS-160 and F-1 mock interview answers. Feel much more prepared now.",
+                CreatedAt = DateTime.UtcNow.AddDays(-10)
+            },
+            new MentorRating
+            {
+                MentorId = farhana.Id,
+                Rating = 5,
+                Comment = "She broke down the entire APS Dhaka checklist and Sperrkonto steps in 20 minutes. Saved me weeks of confusion!",
+                CreatedAt = DateTime.UtcNow.AddDays(-5)
+            }
+        );
+    }
+
     private static Dictionary<string, Country> SeedCountries(ApplicationDbContext db)
     {
         var list = new List<Country>();
@@ -90,10 +220,17 @@ public static class DbSeeder
         {
             var c = new Country
             {
-                Name = name, Code = code, FlagEmoji = flag, Currency = currency,
-                VisaRequirements = visa, RequiredFundsUsd = funds, MinLanguageScore = minLang,
-                LivingCostPerYearUsd = living, VisaFeeUsd = visaFee,
-                WorkRights = work, ScholarshipsNote = scholarships
+                Name = name,
+                Code = code,
+                FlagEmoji = flag,
+                Currency = currency,
+                VisaRequirements = visa,
+                RequiredFundsUsd = funds,
+                MinLanguageScore = minLang,
+                LivingCostPerYearUsd = living,
+                VisaFeeUsd = visaFee,
+                WorkRights = work,
+                ScholarshipsNote = scholarships
             };
             foreach (var d in docs) c.Documents.Add(new CountryDocument { Name = d });
             list.Add(c);

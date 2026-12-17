@@ -1,0 +1,80 @@
+@model List<StudyAbroad.Models.MentorBooking>
+@{
+    ViewData["Title"] = "Mentor Bookings";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="bi bi-chat-right-text"></i> Mentor Bookings</h3>
+                <a asp-action="Profile" class="btn btn-outline-navy btn-sm">Back to Profile</a>
+            </div>
+
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <div class="display-4 text-muted">📭</div>
+                    <h4>No bookings yet</h4>
+                    <p class="text-muted">Students will apply to mentor you. Check back soon.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-navy text-white">
+                            <tr>
+                                <th>Student</th>
+                                <th>Student Email</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model)
+                            {
+                                <tr>
+                                    <td>@b.StudentName</td>
+                                    <td>@b.StudentEmail</td>
+                                    <td class="text-truncate" style="max-width: 200px;">@(b.Message ?? "—")</td>
+                                    <td>
+                                        <span class="badge @(b.Status == BookingStatus.Accepted ? "bg-success" : b.Status == BookingStatus.Rejected ? "bg-danger" : "bg-warning text-dark")">
+                                            @b.Status
+                                        </span>
+                                    </td>
+                                    <td>@b.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (b.Status == BookingStatus.Pending)
+                                        {
+                                            <form method="post" asp-action="AcceptBooking" asp-route-id="@b.Id" class="d-inline me-1" onsubmit="return confirm('Accept this booking?')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                            </form>
+                                            <form method="post" asp-action="RejectBooking" asp-route-id="@b.Id" class="d-inline" onsubmit="return confirm('Reject this booking?')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">@b.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-navy { background-color: #1a2a44; }
+    .btn-outline-navy { color: #1a2a44; border-color: #1a2a44; }
+    .btn-outline-navy:hover { background-color: #1a2a44; color: #fff; }
+</style>

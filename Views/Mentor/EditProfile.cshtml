@@ -1,0 +1,97 @@
+@model StudyAbroad.Models.Mentor
+@{
+    ViewData["Title"] = "Edit Mentor Profile";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-navy text-white">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Profile</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(TempData["Success"] as string))
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="fullName" class="form-control" value="@Model.FullName" readonly>
+                            <div class="form-text">Full name cannot be changed after registration.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="@Model.Email" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="phone" class="form-control" value="@Model.Phone">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">WhatsApp Number</label>
+                            <input type="text" name="whatsapp" class="form-control" value="@Model.WhatsApp" placeholder="+8801XXXXXXXXX">
+                            <div class="form-text">Students will use this to contact you.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Messenger / Facebook Profile</label>
+                            <input type="url" name="messenger" class="form-control" value="@Model.Messenger" placeholder="https://www.facebook.com/yourname">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Country</label>
+                            <input type="text" name="country" class="form-control" value="@Model.Country">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" value="@Model.City">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Expertise</label>
+                            <input type="text" name="expertise" class="form-control" value="@Model.Expertise" placeholder="SOP Review, IELTS Prep, University Selection">
+                            <div class="form-text">Comma-separated topics.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea name="bio" class="form-control" rows="4">@Model.Bio</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Hourly Rate (USD)</label>
+                            <input type="number" name="hourlyRate" class="form-control" min="0" step="0.01" value="@Model.HourlyRate.ToString("F2")">
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="isAvailable" class="form-check-input" @(Model.IsAvailable ? "checked" : "")>
+                            <label class="form-check-label">Available for mentoring</label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-gold w-100">Save Changes</button>
+                            <a asp-action="Profile" class="btn btn-outline-secondary w-100">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-navy { background-color: #1a2a44; }
+    .text-gold { color: #d4af37; }
+    .btn-gold { background-color: #d4af37; color: #000; border: none; font-weight: 600; }
+    .btn-gold:hover { background-color: #b8962b; color: #000; }
+    .btn-outline-secondary { border-color: #6c757d; color: #6c757d; }
+</style>

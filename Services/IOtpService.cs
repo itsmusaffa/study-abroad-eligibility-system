@@ -1,6 +1,6 @@
 namespace StudyAbroad.Services;
 
-public enum OtpPurpose { Register, ForgotPassword }
+public enum OtpPurpose { Register, ForgotPassword, MentorRegister }
 
 public interface IOtpService
 {

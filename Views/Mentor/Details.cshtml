@@ -1,0 +1,170 @@
+@model StudyAbroad.Models.Mentor
+@{
+    ViewData["Title"] = "Mentor Profile - " + Model.FullName;
+    var initials = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "M"
+        : string.Concat(Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpper(s[0])));
+}
+
+<div class="container py-5">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-outline-navy btn-sm">← Back to All Mentors</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(TempData["Success"] as string))
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["Error"] as string))
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row g-4">
+        <!-- বাম কলাম: মেন্টরের প্রোফাইল ছবি, নাম, বায়ো ও রিভিউ -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+                <div class="card-header bg-navy text-white p-4 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- গোল্ডেন প্রোফাইল ছবি (Avatar) -->
+                        <div class="rounded-circle bg-gold text-dark fw-bold d-flex align-items-center justify-content-center shadow"
+                             style="width: 64px; height: 64px; font-size: 1.5rem; flex-shrink: 0;">
+                            @initials
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold text-white">@Model.FullName</h4>
+                            <div class="text-light opacity-75 small">📍 @Model.City, @Model.Country</div>
+                            <span class="badge bg-light text-dark mt-1">✔ Verified Study Abroad Mentor</span>
+                        </div>
+                    </div>
+                    <span class="badge @(Model.IsAvailable ? "bg-success" : "bg-secondary") px-3 py-2">
+                        @(Model.IsAvailable ? "● Available" : "Busy")
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row text-center bg-light rounded p-3 mb-4">
+                        <div class="col-4 border-end">
+                            <div class="fw-bold fs-4 text-gold">⭐ @ViewBag.AvgRating</div>
+                            <div class="text-muted small">Rating</div>
+                        </div>
+                        <div class="col-4 border-end">
+                            <div class="fw-bold fs-4 text-dark">@ViewBag.RatingCount</div>
+                            <div class="text-muted small">Reviews</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fw-bold fs-4 text-primary">$@Model.HourlyRate.ToString("F2")</div>
+                            <div class="text-muted small">Per Hour</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-uppercase text-muted small">Area of Expertise</h6>
+                        <span class="badge bg-warning bg-opacity-25 text-dark border border-warning fs-6">@(Model.Expertise ?? "General Guidance")</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-uppercase text-muted small">About Mentor</h6>
+                        <p class="mb-0 text-dark">@(Model.Bio ?? "No bio provided")</p>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold text-uppercase text-muted small">Direct Contact</h6>
+                        @if (!string.IsNullOrEmpty(Model.WhatsApp))
+                        {
+                            <a href="https://wa.me" target="_blank" class="btn btn-outline-success btn-sm me-2">
+                                💬 WhatsApp
+                            </a>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Messenger))
+                        {
+                            <a href="@Model.Messenger" target="_blank" class="btn btn-outline-primary btn-sm">
+                                ✉️ Messenger
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- রিভিউ সেকশন -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Student Reviews (@ViewBag.RatingCount)</h5>
+                    @if (ViewBag.RatingCount > 0)
+                    {
+                        @foreach (var r in Model.Ratings!.OrderByDescending(r => r.CreatedAt).Take(5))
+                        {
+                            <div class="border-bottom pb-2 mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold small">@r.StudentEmail</span>
+                                    <span class="text-gold fw-bold">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(r.Comment))
+                                {
+                                    <p class="mb-0 text-muted small mt-1">"@r.Comment"</p>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">No reviews yet. Be the first to book a session!</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ডান কলাম: সেশন বুকিং ফর্ম -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 90px;">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold text-dark">Book a 1-on-1 Session</h5>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.AlreadyBooked == true)
+                    {
+                        <div class="alert alert-info mb-0">
+                            You already have an active session request with this mentor. Check <strong>My Bookings</strong> to chat!
+                        </div>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Book">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="mentorId" value="@Model.Id">
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Your Full Name</label>
+                                <input type="text" name="studentName" class="form-control" placeholder="Enter your name" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Your Email</label>
+                                <input type="email" name="studentEmail" class="form-control" placeholder="Enter your email" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">What do you need help with?</label>
+                                <textarea name="message" class="form-control" rows="4" placeholder="e.g. Need help with SOP review, university selection, or visa documents..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-gold w-100 py-2 fw-bold">
+                                Send Booking Request
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-navy { background-color: #102a43 !important; }
+    .bg-gold { background-color: #d4af37 !important; }
+    .text-gold { color: #d4af37 !important; }
+    .btn-outline-navy { color: #102a43; border-color: #102a43; }
+    .btn-outline-navy:hover { background-color: #102a43; color: #fff; }
+    .btn-gold { background-color: #d4af37; color: #000; border: none; }
+    .btn-gold:hover { background-color: #b8962b; color: #000; }
+</style>

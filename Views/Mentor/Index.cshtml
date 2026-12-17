@@ -1,0 +1,368 @@
+@model IEnumerable<StudyAbroad.Models.Mentor>
+
+@{
+    ViewData["Title"] = "Find a Mentor";
+
+    var countryList = ViewBag.Countries as IEnumerable<string>
+        ?? new[] { "Canada", "United Kingdom", "United States", "Germany", "Australia" };
+    string selectedCountry = ViewBag.Country as string ?? string.Empty;
+    string expertiseQuery = ViewBag.Expertise as string ?? string.Empty;
+}
+
+<style>
+    :root {
+        --sa-navy: #0c2340;
+        --sa-navy-light: #153459;
+        --sa-gold: #f0b429;
+        --sa-gold-hover: #d99b1e;
+        --sa-cream: #f7f6f2;
+        --sa-border: #e5e2d9;
+        --sa-muted: #5c6670;
+    }
+
+    body {
+        background-color: var(--sa-cream);
+    }
+
+    .sa-mentor-hero {
+        background: linear-gradient(135deg, #0c2340 0%, #122d50 65%, #1a3c66 100%);
+        border-radius: 1rem;
+        border: 1px solid rgba(240, 180, 41, 0.25);
+        color: #ffffff;
+    }
+
+    .sa-serif {
+        font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .sa-eyebrow {
+        background: rgba(240, 180, 41, 0.16);
+        color: var(--sa-gold);
+        border: 1px solid rgba(240, 180, 41, 0.35);
+        font-size: 0.78rem;
+        letter-spacing: 0.03em;
+    }
+
+    .sa-step-card {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 0.75rem;
+    }
+
+    .sa-step-num {
+        color: var(--sa-gold);
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .sa-filter-card {
+        background: #ffffff;
+        border: 1px solid var(--sa-border);
+        border-radius: 0.9rem;
+    }
+
+    .sa-btn-gold {
+        background-color: var(--sa-gold);
+        color: var(--sa-navy);
+        border: none;
+        font-weight: 700;
+    }
+
+    .sa-btn-gold:hover {
+        background-color: var(--sa-gold-hover);
+        color: var(--sa-navy);
+    }
+
+    .sa-btn-navy {
+        background-color: var(--sa-navy);
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+    }
+
+    .sa-btn-navy:hover {
+        background-color: var(--sa-navy-light);
+        color: #ffffff;
+    }
+
+    .sa-mentor-card {
+        background: #ffffff;
+        border: 1px solid var(--sa-border);
+        border-radius: 0.95rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .sa-mentor-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.75rem 1.5rem rgba(12, 35, 64, 0.1);
+        border-color: var(--sa-gold);
+    }
+
+    .sa-avatar {
+        width: 48px;
+        height: 48px;
+        background-color: var(--sa-navy);
+        color: var(--sa-gold);
+        font-size: 1rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        border: 2px solid rgba(240, 180, 41, 0.45);
+    }
+
+    .sa-meta-strip {
+        background-color: var(--sa-cream);
+        border: 1px solid var(--sa-border);
+        border-radius: 0.65rem;
+    }
+
+    .sa-expertise-badge {
+        background-color: rgba(12, 35, 64, 0.08);
+        color: var(--sa-navy);
+        border: 1px solid rgba(12, 35, 64, 0.16);
+        font-weight: 600;
+    }
+
+    .sa-fee-badge {
+        background-color: var(--sa-navy);
+        color: var(--sa-gold);
+        font-weight: 700;
+    }
+
+    .sa-fee-free {
+        background-color: #e6f4ea;
+        color: #137333;
+        border: 1px solid #b7dfc1;
+        font-weight: 700;
+    }
+
+    .sa-bio-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: var(--sa-muted);
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Synced Navy & Gold 3-Step Hero Banner -->
+    <div class="sa-mentor-hero p-4 p-md-5 mb-4 shadow-sm">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <span class="badge sa-eyebrow rounded-pill px-3 py-2 mb-3">
+                    Verified Student &amp; Alumni Mentors
+                </span>
+                <h1 class="h2 sa-serif fw-bold mb-2 text-white">Find a Study Abroad Mentor</h1>
+                <p class="mb-0" style="color: rgba(255,255,255,0.78); font-size: 0.95rem;">
+                    Connect with Bangladeshi seniors currently studying or working abroad for practical help with admissions, SOPs, scholarships, and visas.
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="sa-step-card p-3 h-100">
+                            <div class="sa-step-num mb-1">01 &middot; Filter</div>
+                            <div class="small" style="color: rgba(255,255,255,0.82);">
+                                Pick your target country or search by expertise like SOP, APS, or F-1 visa.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sa-step-card p-3 h-100">
+                            <div class="sa-step-num mb-1">02 &middot; Compare</div>
+                            <div class="small" style="color: rgba(255,255,255,0.82);">
+                                Check each mentor's bio, hourly fee (many are free), and student reviews.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sa-step-card p-3 h-100">
+                            <div class="sa-step-num mb-1">03 &middot; Book or Chat</div>
+                            <div class="small" style="color: rgba(255,255,255,0.82);">
+                                Click <strong class="text-white">View Full Profile &amp; Book</strong> to apply, message, or connect.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="sa-filter-card shadow-sm mb-4">
+        <div class="p-3 p-md-4">
+            <form method="get" asp-action="Index" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="countryFilter" class="form-label fw-semibold small mb-1" style="color: var(--sa-navy);">
+                        Target Country
+                    </label>
+                    <select id="countryFilter" name="country" class="form-select border-secondary-subtle">
+                        <option value="">All Countries</option>
+                        @foreach (var c in countryList)
+                        {
+                            <option value="@c" selected="@(c == selectedCountry)">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="expertiseFilter" class="form-label fw-semibold small mb-1" style="color: var(--sa-navy);">
+                        Expertise or Keyword
+                    </label>
+                    <input id="expertiseFilter"
+                           type="text"
+                           name="expertise"
+                           value="@expertiseQuery"
+                           class="form-control border-secondary-subtle"
+                           placeholder="e.g., SOP, Scholarship, Visa, Blocked Account..." />
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn sa-btn-gold w-100">Apply Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Clear filters">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h2 class="h5 sa-serif fw-bold mb-0" style="color: var(--sa-navy);">
+            @Model.Count() @(Model.Count() == 1 ? "Mentor" : "Mentors") Available
+        </h2>
+        @if (!string.IsNullOrWhiteSpace(selectedCountry) || !string.IsNullOrWhiteSpace(expertiseQuery))
+        {
+            <span class="small text-muted">
+                Filtered
+                @if (!string.IsNullOrWhiteSpace(selectedCountry))
+                {
+                    <span>by <strong>@selectedCountry</strong></span>
+                }
+                @if (!string.IsNullOrWhiteSpace(expertiseQuery))
+                {
+                    <span>matching <strong>"@expertiseQuery"</strong></span>
+                }
+            </span>
+        }
+    </div>
+
+    <!-- Empty State or Mentor Grid -->
+    @if (!Model.Any())
+    {
+        <div class="sa-filter-card shadow-sm text-center py-5 px-3">
+            <h3 class="h5 sa-serif fw-bold mb-2" style="color: var(--sa-navy);">No mentors found</h3>
+            <p class="text-muted mb-3">
+                Try clearing your search keyword or selecting <strong>All Countries</strong> to view every available mentor.
+            </p>
+            <a asp-action="Index" class="btn sa-btn-navy px-4">Show All Mentors</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var mentor in Model)
+            {
+                var ratings = mentor.Ratings ?? Enumerable.Empty<StudyAbroad.Models.MentorRating>();
+                var reviewCount = ratings.Count();
+                var avgRating = reviewCount > 0 ? ratings.Average(r => r.Rating) : 0.0;
+                var filledStars = (int)Math.Round(avgRating);
+
+                var initials = string.Join("", (mentor.FullName ?? "M")
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Take(2)
+                    .Select(s => char.ToUpperInvariant(s[0])));
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="sa-mentor-card h-100 shadow-sm p-4 d-flex flex-column">
+
+                        <!-- Top: Avatar, Name, Location, Status -->
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="sa-avatar rounded-circle d-flex align-items-center justify-content-center">
+                                    @initials
+                                </div>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1" style="color: var(--sa-navy);">@mentor.FullName</h3>
+                                    <div class="small text-muted">@mentor.City, @mentor.Country</div>
+                                </div>
+                            </div>
+
+                            @if (mentor.IsAvailable)
+                            {
+                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">
+                                    Available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                    Busy
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Rating & Fee Strip -->
+                        <div class="sa-meta-strip d-flex justify-content-between align-items-center px-3 py-2 mb-3">
+                            <div class="small">
+                                @if (reviewCount > 0)
+                                {
+                                    <span style="color: #d99b1e;" class="fw-bold">
+                                        @(new string('★', filledStars))@(new string('☆', 5 - filledStars))
+                                    </span>
+                                    <strong class="ms-1" style="color: var(--sa-navy);">@avgRating.ToString("0.0")</strong>
+                                    <span class="text-muted">(@reviewCount)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">New &middot; No reviews</span>
+                                }
+                            </div>
+
+                            <div>
+                                @if (mentor.HourlyRate <= 0)
+                                {
+                                    <span class="badge sa-fee-free px-2 py-1">Free</span>
+                                }
+                                else
+                                {
+                                    <span class="badge sa-fee-badge px-2 py-1">$@mentor.HourlyRate.ToString("0")/hr</span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Expertise Badge -->
+                        <div class="mb-2">
+                            <span class="badge sa-expertise-badge">@mentor.Expertise</span>
+                        </div>
+
+                        <!-- Bio Preview -->
+                        <p class="small sa-bio-clamp mb-3 flex-grow-1">
+                            @mentor.Bio
+                        </p>
+
+                        <!-- Communication Badges -->
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @if (!string.IsNullOrWhiteSpace(mentor.WhatsApp))
+                            {
+                                <span class="badge bg-light text-dark border fw-normal">WhatsApp</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(mentor.Messenger))
+                            {
+                                <span class="badge bg-light text-dark border fw-normal">Messenger</span>
+                            }
+                            <span class="badge bg-light text-dark border fw-normal">In-App Chat</span>
+                        </div>
+
+                        <!-- Action Button -->
+                        <a asp-action="Details"
+                           asp-route-id="@mentor.Id"
+                           class="btn sa-btn-navy w-100">
+                            View Full Profile &amp; Book
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

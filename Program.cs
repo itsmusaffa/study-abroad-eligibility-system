@@ -10,6 +10,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<RateLimitService>();
 
+// ---------- Session for Mentor auth ----------
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
 // ---------- Database (SQL Server for Visual Studio / SQLite for zero-install demos) ----------
 var provider = builder.Configuration["DatabaseProvider"] ?? "Sqlite";
 if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
@@ -103,6 +112,8 @@ app.Use(async (context, next) =>
 
 app.UseStaticFiles();
 app.UseRouting();
+
+app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

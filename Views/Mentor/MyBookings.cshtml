@@ -1,0 +1,62 @@
+@model List<StudyAbroad.Models.MentorBooking>
+@{
+    ViewData["Title"] = "My Mentor Bookings";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="bi bi-calendar-check"></i> My Applications</h3>
+                <a asp-action="Index" class="btn btn-outline-navy btn-sm">Browse Mentors</a>
+            </div>
+
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <div class="display-4 text-muted">📭</div>
+                    <h4>No applications yet</h4>
+                    <p class="text-muted">Find a mentor and send an application to get started.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-navy text-white">
+                            <tr>
+                                <th>Mentor</th>
+                                <th>Mentor Country</th>
+                                <th>Your Message</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model)
+                            {
+                                <tr>
+                                    <td>@b.Mentor.FullName</td>
+                                    <td>@b.Mentor.Country</td>
+                                    <td>@(b.Message ?? "—")</td>
+                                    <td>
+                                        <span class="badge @(b.Status == BookingStatus.Accepted ? "bg-success" : b.Status == BookingStatus.Rejected ? "bg-danger" : "bg-warning text-dark")">
+                                            @b.Status
+                                        </span>
+                                    </td>
+                                    <td>@b.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-navy { background-color: #1a2a44; }
+    .btn-outline-navy { color: #1a2a44; border-color: #1a2a44; }
+    .btn-outline-navy:hover { background-color: #1a2a44; color: #fff; }
+</style>

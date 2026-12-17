@@ -4,12 +4,14 @@
 @{
     var isAdmin = User.Identity?.IsAuthenticated == true && User.IsInRole("Admin");
     var isStudent = User.Identity?.IsAuthenticated == true && User.IsInRole("Student");
+    var isMentor = Context.Session.GetInt32("MentorId") is not null;
     string? userName = null;
     if (User.Identity?.IsAuthenticated == true)
     {
         var currentUser = await UserManager.GetUserAsync(User);
         userName = currentUser?.FullName ?? User.Identity?.Name;
     }
+    string? mentorName = Context.Session.GetString("MentorName");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -66,7 +68,8 @@
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS Prep</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Match</a></li>
                     <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Shortlist" asp-action="Index">Shortlist</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Index">Find Mentor</a></li>
                     }
                 </ul>
                 <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
@@ -79,7 +82,25 @@
                             </a>
                         </li>
                     }
-                    @if (User.Identity?.IsAuthenticated == true)
+                    @if (isMentor)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="rounded-circle d-inline-grid place-items-center" style="width:30px;height:30px;background:#d4af37;color:#241500;font-weight:700;font-size:.8rem">
+                                    @((mentorName ?? "M").Trim().Substring(0, 1).ToUpperInvariant())
+                                </span>
+                                <span class="d-none d-md-inline">@mentorName (Mentor)</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Mentor Portal</h6></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Mentor" asp-action="Profile">My Profile</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Mentor" asp-action="MentorBookings">My Bookings</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><form asp-area="" asp-controller="Mentor" asp-action="Logout" method="post"><button type="submit" class="dropdown-item text-danger">Log out</button></form></li>
+                            </ul>
+                        </li>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item dropdown">
                             <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -105,8 +126,10 @@
                     }
                     else
                     {
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Account" asp-action="Login">Log in</a></li>
-                        <li class="nav-item"><a class="btn btn-outline-gold btn-sm px-3" asp-area="" asp-controller="Account" asp-action="Register">Register free</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Account" asp-action="Login">Student Login</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Login">Mentor Login</a></li>
+                        <li class="nav-item"><a class="btn btn-outline-gold btn-sm px-3" asp-area="" asp-controller="Account" asp-action="Register">Student Register</a></li>
+                        <li class="nav-item"><a class="btn btn-outline-gold btn-sm px-3" asp-area="" asp-controller="Mentor" asp-action="Register">Mentor Register</a></li>
                     }
                 </ul>
             </div>
@@ -120,53 +143,43 @@
         @RenderBody()
     </main>
 
-       <footer class="footer-main">
+    <footer class="footer-main">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
                     <h6>StudyAbroad</h6>
-                    <p class="mb-2">An intelligent higher education guidance platform helping students discover global universities, verify admission eligibility, estimate annual expenses, and track applications seamlessly.</p>
-                    <p class="mb-0 small">Empowering international education decisions with data-driven precision.</p>
+                    <p class="mb-2">A rule-based guidance system for Bangladeshi students planning to pursue higher studies abroad — profile, eligibility, cost, shortlist and visa-document tracking in one place.</p>
+                    <p class="mb-0 small">Course project — CSE 4339 / 4340-D (Final Year Design Project)</p>
                 </div>
                 <div class="col-md-2 col-6">
                     <h6>Explore</h6>
                     <ul class="list-unstyled mb-0">
-                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Destinations</a></li>
+                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
                         <li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
                         <li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
-                        <li><a asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS &amp; TOEFL Prep</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3 col-6">
-                    <h6>Student Tools</h6>
+                    <h6>Students</h6>
                     <ul class="list-unstyled mb-0">
                         <li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li>
-                        <li><a asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Profile Matcher</a></li>
                         <li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li>
                         <li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li>
+                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6>Support &amp; Legal</h6>
-                    <ul class="list-unstyled mb-0 small">
-                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">Account Settings</a></li>
-                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
-                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Terms of Service</a></li>
-                        <li class="mt-2">support@studyabroad.com</li>
-                    </ul>
+                    <h6>Project</h6>
+                    <p class="mb-1 small">Submitted by <strong class="text-white">Musaffa</strong> (ID: 24103069)<br />Supervised by Anamika Rani Nath<br />Department of Computer Science &amp; Engineering,<br />IUBAT — International University of Business Agriculture and Technology</p>
                 </div>
             </div>
             <hr class="border-secondary opacity-25 my-3" />
             <div class="d-flex justify-content-between flex-wrap gap-2 small">
-                <span>&copy; @DateTime.Now.Year StudyAbroad Inc. All rights reserved.</span>
-                <div>
-                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="me-3">Privacy &amp; Data Security</a>
-                    <a asp-area="" asp-controller="Countries" asp-action="Index">Global Directory</a>
-                </div>
+                <span>&copy; @DateTime.Now.Year StudyAbroad — sample dataset for guidance only. Always verify with the official university &amp; embassy sources.</span>
+                <a asp-controller="Home" asp-action="Privacy">Privacy &amp; data note</a>
             </div>
         </div>
     </footer>
-
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

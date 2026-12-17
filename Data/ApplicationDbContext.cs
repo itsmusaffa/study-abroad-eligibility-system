@@ -20,6 +20,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Shortlist> Shortlists => Set<Shortlist>();
     public DbSet<ApplicationTracker> Applications => Set<ApplicationTracker>();
     public DbSet<TrackerDocument> TrackerDocuments => Set<TrackerDocument>();
+    public DbSet<Mentor> Mentors => Set<Mentor>();
+    public DbSet<MentorBooking> MentorBookings => Set<MentorBooking>();
+    public DbSet<MentorRating> MentorRatings => Set<MentorRating>();
+    public DbSet<MentorMessage> MentorMessages => Set<MentorMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -83,7 +87,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasForeignKey(r => r.ProgramId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Helpful uniqueness so duplicate requirements per intake are not seeded twice
         builder.Entity<Requirement>()
             .HasIndex(r => new { r.UniversityId, r.ProgramId, r.Intake }).IsUnique();
 
@@ -93,7 +96,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Country>()
             .HasIndex(c => c.Name).IsUnique();
 
-        // Store money as decimal with explicit precision (EF Core 8 warnings otherwise)
         builder.Entity<Country>().Property(c => c.RequiredFundsUsd).HasPrecision(12, 2);
         builder.Entity<Country>().Property(c => c.LivingCostPerYearUsd).HasPrecision(12, 2);
         builder.Entity<Country>().Property(c => c.VisaFeeUsd).HasPrecision(12, 2);
