@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Admin Dashboard";
     var profiles = ViewBag.RecentProfiles as List<StudentProfile> ?? new();
     var deadlines = ViewBag.UpcomingDeadlines as List<Requirement> ?? new();
@@ -25,7 +25,7 @@
                 ("Countries", (int)ViewBag.Countries, "Countries"),
                 ("Universities", (int)ViewBag.Universities, "Universities"),
                 ("Programs", (int)ViewBag.Programs, "Programs"),
-                ("Requirements", (int)ViewBag.Requirements, "Requirements"),
+                ("Requirements", (int)ViewBag.Requirements, "Requirements"), ("Mentors", (int)(ViewBag.Mentors ?? 0), "Mentors"),
                 ("Student accounts", (int)ViewBag.Students, ""),
                 ("Shortlisted", (int)ViewBag.Shortlists, ""),
                 ("Applications tracked", (int)ViewBag.Applications, ""),
@@ -36,11 +36,18 @@
             <div class="col-6 col-md-4 col-xl-3">
                 @if (t.Controller == "")
                 {
-                    <div class="card-soft p-3 text-center h-100"><div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div><div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div></div>
+                    <div class="card-soft p-3 text-center h-100 d-flex flex-column justify-content-center">
+                        <div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div>
+                        <div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div>
+                    </div>
                 }
                 else
                 {
-                    <a class="card-soft card-lift text-decoration-none p-3 text-center h-100 d-block" asp-controller="@t.Controller" asp-action="Index"><div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div><div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div></a>
+                    <a class="card-soft card-lift text-decoration-none p-3 text-center h-100 d-flex flex-column justify-content-center" asp-controller="@t.Controller" asp-action="Index">
+                        <div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div>
+                        <div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div>
+                        <div class="manage-hint small fw-semibold mt-2">Manage ➔</div>
+                    </a>
                 }
             </div>
         }
@@ -85,3 +92,31 @@
         </div>
     </div>
 </div>
+
+<style>
+    .card-lift {
+        border: 1px solid rgba(11, 31, 58, 0.08);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+        cursor: pointer;
+    }
+
+    .card-lift .manage-hint {
+        color: #1d4ed8;
+        opacity: 0.75;
+        transition: transform 0.22s ease, opacity 0.22s ease, color 0.22s ease;
+    }
+
+    .card-lift:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 28px rgba(11, 31, 58, 0.14);
+        border-color: #d4af37;
+        background-color: #fffdf7;
+    }
+
+    .card-lift:hover .manage-hint {
+        opacity: 1;
+        color: #b45309;
+        transform: translateX(3px);
+    }
+</style>
+

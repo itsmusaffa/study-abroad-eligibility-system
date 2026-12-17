@@ -25,7 +25,7 @@ public class DashboardController : Controller
         ViewBag.Countries = await _db.Countries.CountAsync();
         ViewBag.Universities = await _db.Universities.CountAsync();
         ViewBag.Programs = await _db.Programs.CountAsync();
-        ViewBag.Requirements = await _db.Requirements.CountAsync();
+        ViewBag.Requirements = await _db.Requirements.CountAsync(); ViewBag.Mentors = await _db.Mentors.CountAsync();
         ViewBag.Students = (await _userManager.GetUsersInRoleAsync("Student")).Count;
         ViewBag.Shortlists = await _db.Shortlists.CountAsync();
         ViewBag.Applications = await _db.Applications.CountAsync();
@@ -44,3 +44,4 @@ public class DashboardController : Controller
         return View();
     }
 }
+
