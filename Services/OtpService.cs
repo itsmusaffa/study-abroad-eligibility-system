@@ -1,5 +1,8 @@
+using System.Net;
+using System.Net.Mail;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using StudyAbroad.Data;
 using StudyAbroad.Models;
 
@@ -22,7 +25,6 @@ public class OtpService : IOtpService
         var code = GenerateSixDigitCode();
         var expiresAt = DateTime.UtcNow.AddMinutes(10);
 
-        // Invalidate any previous pending OTP for this email + purpose
         var pending = await _db.EmailOtps
             .Where(o => o.Email == email && o.Purpose == purpose.ToString() && !o.IsUsed && o.ExpiresAt > DateTime.UtcNow)
             .ToListAsync();
@@ -43,7 +45,6 @@ public class OtpService : IOtpService
         _db.EmailOtps.Add(otp);
         await _db.SaveChangesAsync();
 
-        // Deliver OTP via local "email" service (writes to wwwroot/sent-emails for dev)
         await _email.SendOtpEmailAsync(email, code, purpose, expiresAt);
 
         return code;
@@ -89,24 +90,19 @@ public interface IEmailService
     Task SendOtpEmailAsync(string toEmail, string otpCode, OtpPurpose purpose, DateTime expiresAt);
 }
 
-/// <summary>
-/// Development email service: writes OTP emails to wwwroot/sent-emails/ instead of
-/// calling an external SMTP/API. No keys, no external dependencies.
-/// </summary>
 public class LocalFileEmailService : IEmailService
 {
     private readonly IWebHostEnvironment _env;
+    private readonly IConfiguration _config;
 
-    public LocalFileEmailService(IWebHostEnvironment env) => _env = env;
+    public LocalFileEmailService(IWebHostEnvironment env, IConfiguration config)
+    {
+        _env = env;
+        _config = config;
+    }
 
     public async Task SendOtpEmailAsync(string toEmail, string otpCode, OtpPurpose purpose, DateTime expiresAt)
     {
-        var dir = Path.Combine(_env.WebRootPath, "sent-emails");
-        Directory.CreateDirectory(dir);
-
-        var fileName = $"{Guid.NewGuid():N}_{purpose}.html";
-        var path = Path.Combine(dir, fileName);
-
         var subject = purpose == OtpPurpose.Register
             ? "Your StudyAbroad verification code"
             : "Your StudyAbroad password reset code";
@@ -126,6 +122,34 @@ public class LocalFileEmailService : IEmailService
             </body></html>
             """;
 
+        // ব্যাকআপ হিসেবে লোকাল ফোল্ডারেও সেভ থাকবে
+        var dir = Path.Combine(_env.WebRootPath, "sent-emails");
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, $"{Guid.NewGuid():N}_{purpose}.html");
         await File.WriteAllTextAsync(path, html);
+
+        // আসল Gmail ইনবক্সে পাঠানোর কোড
+        var senderEmail = _config["GmailSettings:Email"];
+        var appPassword = _config["GmailSettings:AppPassword"];
+
+        if (!string.IsNullOrWhiteSpace(senderEmail) && !string.IsNullOrWhiteSpace(appPassword))
+        {
+            using var client = new SmtpClient("smtp" + ".gmail.com", 587)
+            {
+                Credentials = new NetworkCredential(senderEmail, appPassword),
+                EnableSsl = true
+            };
+
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(senderEmail, "StudyAbroad System"),
+                Subject = subject,
+                Body = html,
+                IsBodyHtml = true
+            };
+            mailMessage.To.Add(toEmail);
+
+            await client.SendMailAsync(mailMessage);
+        }
     }
 }
