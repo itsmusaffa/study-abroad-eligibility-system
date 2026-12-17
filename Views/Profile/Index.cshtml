@@ -1,0 +1,121 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    var programs = ViewBag.Programs as List<string> ?? new();
+    var intakes = ViewBag.Intakes as List<string> ?? new();
+}
+<div class="container py-4">
+    <div class="page-header">
+        <span class="eyebrow">Student profile</span>
+        <h1 class="display-serif mb-1">My academic profile</h1>
+        <p class="text-muted-2 mb-0">This is what the eligibility checker uses. Keep it accurate — verdicts update the moment you save.</p>
+        <div class="divider-gold mt-2"></div>
+    </div>
+
+    <form asp-action="Index" method="post" class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div class="card-soft p-4 h-100">
+                <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                <h5 class="fw-bold text-navy border-bottom pb-2">Basic information</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HomeCountry" class="form-label"></label>
+                        <input asp-for="HomeCountry" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="LastDegree" class="form-label"></label>
+                        <input asp-for="LastDegree" class="form-control" placeholder="BSc in Computer Science and Engineering, IUBAT" />
+                        <span asp-validation-for="LastDegree" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-navy border-bottom pb-2 mt-4">Academic strength</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Cgpa" class="form-label"></label>
+                        <input asp-for="Cgpa" type="number" step="0.01" min="0" max="4" class="form-control" />
+                        <div class="input-hint">IUBAT scale, 0.00 – 4.00</div>
+                        <span asp-validation-for="Cgpa" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="LanguageTest" class="form-label"></label>
+                        <select asp-for="LanguageTest" class="form-select" id="languageTestSelect">
+                            <option value="IELTS">IELTS (Academic)</option>
+                            <option value="TOEFL">TOEFL iBT</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="LanguageScore" class="form-label">Score</label>
+                        <input asp-for="LanguageScore" type="number" step="0.5" min="0" class="form-control" placeholder="6.5" />
+                        <span asp-validation-for="LanguageScore" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-navy border-bottom pb-2 mt-4">Budget &amp; preference</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="AnnualBudgetUsd" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">US$</span>
+                            <input asp-for="AnnualBudgetUsd" type="number" min="0" step="500" class="form-control" />
+                            <span class="input-group-text">/ year</span>
+                        </div>
+                        <div class="input-hint">Tuition only — the cost estimator adds living &amp; visa fees.</div>
+                        <span asp-validation-for="AnnualBudgetUsd" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PreferredProgram" class="form-label"></label>
+                        <select asp-for="PreferredProgram" class="form-select">
+                            <option value="">— Select a program —</option>
+                            @foreach (var p in programs) { <option value="@p">@p</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PreferredIntake" class="form-label"></label>
+                        <select asp-for="PreferredIntake" class="form-select">
+                            <option value="">— Any intake —</option>
+                            @foreach (var i in intakes) { <option value="@i">@i</option> }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-gold btn-lg px-4">Save profile</button>
+                    <a asp-controller="Eligibility" asp-action="Index" class="btn btn-outline-secondary btn-lg">View eligibility</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-soft p-4 mb-3" style="background:var(--navy-900); border:none">
+                <h6 class="text-gold text-uppercase small fw-bold" style="letter-spacing:.12em">Why this matters</h6>
+                <ul class="small mb-0" style="color:#cdd8e2; list-style:none; padding-left:0">
+                    <li class="mb-2">① CGPA below a university's minimum → <strong style="color:#ffd97a">gap flagged</strong></li>
+                    <li class="mb-2">② IELTS/TOEFL under the threshold → <strong style="color:#ffd97a">bridge options suggested by the checker</strong></li>
+                    <li class="mb-2">③ Budget vs tuition decides affordability per university</li>
+                    <li class="mb-0">④ Saved once — reused across eligibility, cost estimator, compare &amp; tracker</li>
+                </ul>
+            </div>
+            <div class="card-soft p-4">
+                <h6 class="fw-bold text-navy">Score conversion (quick reference)</h6>
+                <table class="table table-sm small mb-1">
+                    <thead><tr><th>IELTS</th><th>TOEFL iBT</th><th>Verdict at most unis</th></tr></thead>
+                    <tbody>
+                        <tr><td>7.0</td><td>94</td><td><span class="badge-soft badge-soft-green">Competitive</span></td></tr>
+                        <tr><td>6.5</td><td>79</td><td><span class="badge-soft badge-soft-green">Common minimum</span></td></tr>
+                        <tr><td>6.0</td><td>60</td><td><span class="badge-soft badge-soft-amber">Borderline</span></td></tr>
+                        <tr><td>5.5</td><td>46</td><td><span class="badge-soft badge-soft-red">Below most</span></td></tr>
+                    </tbody>
+                </table>
+                <p class="input-hint mb-0">Source: approximate ETS comparison. Individual universities may set higher requirements.</p>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

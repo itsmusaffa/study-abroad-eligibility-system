@@ -1,0 +1,42 @@
+@model List<Country>
+@{
+    ViewData["Title"] = "Manage Countries";
+}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <span class="eyebrow">Admin</span>
+            <h1 class="display-serif mb-0">Countries</h1>
+        </div>
+        <a class="btn btn-gold" asp-action="Create">+ Add country</a>
+    </div>
+    <form method="get" class="row g-2 mt-2">
+        <div class="col-md-5"><input type="text" name="search" class="form-control" value="@ViewBag.Search" placeholder="Search country or code…" /></div>
+        <div class="col-auto"><button type="submit" class="btn btn-navy">Search</button></div>
+        <div class="col-auto"><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+    </form>
+    <div class="table-responsive card-soft mt-3">
+        <table class="table table-custom table-hover-soft mb-0">
+            <thead><tr><th>Flag</th><th>Country</th><th>Living/yr</th><th>Visa fee</th><th>Funds</th><th>Min IELTS</th><th>Unis</th><th>Docs</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td style="font-size:1.4rem">@c.FlagEmoji</td>
+                        <td><strong>@c.Name</strong><br /><span class="small text-muted-2">@c.Code · @c.Currency</span></td>
+                        <td>$@c.LivingCostPerYearUsd.ToString("N0")</td>
+                        <td>$@c.VisaFeeUsd.ToString("N0")</td>
+                        <td>$@c.RequiredFundsUsd.ToString("N0")</td>
+                        <td>@c.MinLanguageScore.ToString("0.0")</td>
+                        <td>@c.Universities.Count</td>
+                        <td>@c.Documents.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-navy btn-navy" asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@c.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

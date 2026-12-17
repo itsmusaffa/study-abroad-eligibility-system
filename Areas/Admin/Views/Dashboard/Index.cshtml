@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var profiles = ViewBag.RecentProfiles as List<StudentProfile> ?? new();
+    var deadlines = ViewBag.UpcomingDeadlines as List<Requirement> ?? new();
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="small"><ol class="breadcrumb"><li class="breadcrumb-item active">Admin</li><li class="breadcrumb-item active">Dashboard</li></ol></nav>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <span class="eyebrow">Admin panel</span>
+            <h1 class="display-serif mb-0">Dashboard</h1>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-navy btn-sm" asp-action="Create" asp-controller="Countries">+ Country</a>
+            <a class="btn btn-navy btn-sm" asp-action="Create" asp-controller="Universities">+ University</a>
+            <a class="btn btn-navy btn-sm" asp-action="Create" asp-controller="Programs">+ Program</a>
+            <a class="btn btn-gold btn-sm" asp-action="Create" asp-controller="Requirements">+ Requirement</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+        @{
+            var tiles = new (string Label, int Value, string Controller)[]
+            {
+                ("Countries", (int)ViewBag.Countries, "Countries"),
+                ("Universities", (int)ViewBag.Universities, "Universities"),
+                ("Programs", (int)ViewBag.Programs, "Programs"),
+                ("Requirements", (int)ViewBag.Requirements, "Requirements"),
+                ("Student accounts", (int)ViewBag.Students, ""),
+                ("Shortlisted", (int)ViewBag.Shortlists, ""),
+                ("Applications tracked", (int)ViewBag.Applications, ""),
+            };
+        }
+        @foreach (var t in tiles)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                @if (t.Controller == "")
+                {
+                    <div class="card-soft p-3 text-center h-100"><div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div><div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div></div>
+                }
+                else
+                {
+                    <a class="card-soft card-lift text-decoration-none p-3 text-center h-100 d-block" asp-controller="@t.Controller" asp-action="Index"><div class="display-serif text-navy" style="font-size:1.9rem">@t.Value</div><div class="small text-muted-2 text-uppercase" style="letter-spacing:.08em">@t.Label</div></a>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <h5 class="fw-bold text-navy border-bottom pb-2">Recently updated student profiles</h5>
+                @if (!profiles.Any()) { <p class="text-muted-2 small">No profiles yet.</p> }
+                else
+                {
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var p in profiles)
+                        {
+                            <li class="d-flex justify-content-between border-bottom py-2">
+                                <span><strong>@p.FullName</strong><br /><span class="text-muted-2">@p.LastDegree</span></span>
+                                <span class="text-end"><span class="badge-soft badge-soft-slate">CGPA @p.Cgpa.ToString("0.00")</span><br /><span class="text-muted-2">@p.UpdatedAt.ToString("dd MMM, HH:mm")</span></span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <h5 class="fw-bold text-navy border-bottom pb-2">Next application deadlines</h5>
+                @if (!deadlines.Any()) { <p class="text-muted-2 small">No upcoming deadlines.</p> }
+                else
+                {
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var r in deadlines)
+                        {
+                            <li class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2">
+                                <span>@r.University!.Country!.FlagEmoji <strong>@r.University.Name</strong><br /><span class="text-muted-2">@r.Program?.Name · @r.Intake</span></span>
+                                <span class="badge-soft @(r.ApplicationDeadline <= DateTime.Today.AddDays(30) ? "badge-soft-amber" : "badge-soft-slate")">@r.ApplicationDeadline?.ToString("dd MMM yyyy")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

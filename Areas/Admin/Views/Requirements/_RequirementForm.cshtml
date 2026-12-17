@@ -1,0 +1,54 @@
+@model Requirement
+<div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+<input type="hidden" asp-for="Id" />
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="UniversityId" class="form-label">University</label>
+        <select asp-for="UniversityId" class="form-select" asp-items="ViewBag.Universities"><option value="">— Select university —</option></select>
+        <span asp-validation-for="UniversityId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ProgramId" class="form-label">Program</label>
+        <select asp-for="ProgramId" class="form-select" asp-items="ViewBag.Programs"><option value="">— Select program —</option></select>
+        <span asp-validation-for="ProgramId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Intake" class="form-label"></label>
+        <input asp-for="Intake" class="form-control" placeholder="Fall 2027" />
+        <span asp-validation-for="Intake" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ApplicationDeadline" class="form-label"></label>
+        <input asp-for="ApplicationDeadline" type="date" class="form-control" value="@(Model.ApplicationDeadline?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DurationYears" class="form-label"></label>
+        <input asp-for="DurationYears" type="number" min="1" max="6" class="form-control" />
+        <span asp-validation-for="DurationYears" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TuitionPerYearUsd" class="form-label"></label>
+        <div class="input-group"><span class="input-group-text">$</span><input asp-for="TuitionPerYearUsd" type="number" min="0" step="100" class="form-control" /><span class="input-group-text">/yr</span></div>
+        <span asp-validation-for="TuitionPerYearUsd" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="MinCgpa" class="form-label">Min CGPA</label>
+        <input asp-for="MinCgpa" type="number" min="0" max="4" step="0.05" class="form-control" />
+        <span asp-validation-for="MinCgpa" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="MinIelts" class="form-label">Min IELTS</label>
+        <input asp-for="MinIelts" type="number" min="0" max="9" step="0.5" class="form-control" />
+        <span asp-validation-for="MinIelts" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="MinToefl" class="form-label">Min TOEFL</label>
+        <input asp-for="MinToefl" type="number" min="0" max="120" step="1" class="form-control" />
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="ScholarshipAvailable" class="form-check-input" />
+            <label asp-for="ScholarshipAvailable" class="form-check-label">Scholarship available for this program</label>
+        </div>
+    </div>
+</div>

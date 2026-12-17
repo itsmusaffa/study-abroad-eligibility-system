@@ -1,0 +1,28 @@
+@model StudyProgram
+@{
+    ViewData["Title"] = "Edit Program";
+}
+<div class="container py-4" style="max-width:640px">
+    <span class="eyebrow">Admin</span>
+    <h1 class="display-serif">Edit program</h1>
+    <form asp-action="Edit" method="post" class="card-soft p-4 mt-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DegreeLevel" class="form-label"></label>
+            <select asp-for="DegreeLevel" class="form-select">
+                <option value="Bachelors" selected="@(Model.DegreeLevel == "Bachelors")">Bachelors</option>
+                <option value="Masters" selected="@(Model.DegreeLevel == "Masters")">Masters</option>
+                <option value="PhD" selected="@(Model.DegreeLevel == "PhD")">PhD</option>
+            </select>
+        </div>
+        <div class="d-flex gap-2"><button type="submit" class="btn btn-gold">Save changes</button><a class="btn btn-outline-secondary" asp-action="Index">Back to list</a></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

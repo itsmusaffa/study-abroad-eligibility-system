@@ -1,0 +1,101 @@
+@model List<Shortlist>
+@{
+    ViewData["Title"] = "Compare programs";
+    var evals = ViewBag.Evaluations as Dictionary<int, EligibilityReport> ?? new();
+    var reqs = Model.Select(m => m.Requirement!).ToList();
+    ViewBag.BestTuition = reqs.Min(x => x.TuitionPerYearUsd);
+    ViewBag.BestRank = reqs.Where(r => r.University!.WorldRanking.HasValue).Select(r => r.University!.WorldRanking!.Value).DefaultIfEmpty(int.MaxValue).Min();
+    ViewBag.BestYearly = reqs.Min(x => x.TuitionPerYearUsd + (x.University?.Country?.LivingCostPerYearUsd ?? 0));
+    ViewBag.BestTotal = reqs.Min(x => (x.TuitionPerYearUsd + (x.University?.Country?.LivingCostPerYearUsd ?? 0)) * x.DurationYears + (x.University?.Country?.VisaFeeUsd ?? 0));
+
+    var rows = new List<(string Label, List<(string Text, bool Best)> Cells)>();
+    List<(string, bool)> Cells(Func<Requirement, string> f, Func<Requirement, bool>? best = null)
+        => reqs.Select(r => (f(r), best != null && best(r))).ToList();
+
+    rows.Add(("Country", Cells(r => $"{r.University?.Country?.FlagEmoji} {r.University?.Country?.Name}")));
+    rows.Add(("City", Cells(r => r.University?.City ?? "—")));
+    rows.Add(("World ranking (approx.)", Cells(r => r.University?.WorldRanking.HasValue == true ? $"#{r.University.WorldRanking}" : "—",
+        r => r.University?.WorldRanking.HasValue == true && r.University.WorldRanking == (int)ViewBag.BestRank)));
+    rows.Add(("Intake", Cells(r => r.Intake)));
+    rows.Add(("Deadline", Cells(r => r.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "Open")));
+    rows.Add(("Duration", Cells(r => $"{r.DurationYears} year(s)")));
+    rows.Add(("Tuition / year", Cells(r => $"${r.TuitionPerYearUsd:N0}", r => r.TuitionPerYearUsd == (decimal)ViewBag.BestTuition)));
+    rows.Add(("Living / year", Cells(r => $"${r.University?.Country?.LivingCostPerYearUsd:N0}")));
+    rows.Add(("Visa fee (one-time)", Cells(r => $"${r.University?.Country?.VisaFeeUsd:N0}")));
+    rows.Add(("Yearly total", Cells(r => $"${r.TuitionPerYearUsd + (r.University?.Country?.LivingCostPerYearUsd ?? 0):N0}",
+        r => r.TuitionPerYearUsd + (r.University?.Country?.LivingCostPerYearUsd ?? 0) == (decimal)ViewBag.BestYearly)));
+    rows.Add(("Program total (+ visa)", Cells(r => $"${(r.TuitionPerYearUsd + (r.University?.Country?.LivingCostPerYearUsd ?? 0)) * r.DurationYears + (r.University?.Country?.VisaFeeUsd ?? 0):N0}",
+        r => (r.TuitionPerYearUsd + (r.University?.Country?.LivingCostPerYearUsd ?? 0)) * r.DurationYears + (r.University?.Country?.VisaFeeUsd ?? 0) == (decimal)ViewBag.BestTotal)));
+    rows.Add(("Min CGPA", Cells(r => r.MinCgpa.ToString("0.00"))));
+    rows.Add(("Min IELTS / TOEFL", Cells(r => $"{r.MinIelts:0.0} / {r.MinToefl}")));
+    rows.Add(("Scholarship", Cells(r => r.ScholarshipAvailable ? "Yes" : "No")));
+    rows.Add(("Required funds (visa)", Cells(r => $"${r.University?.Country?.RequiredFundsUsd:N0}")));
+}
+<div class="container py-4">
+    <div class="page-header">
+        <span class="eyebrow">Side by side</span>
+        <h1 class="display-serif mb-1">Compare your shortlisted programs</h1>
+        <div class="divider-gold"></div>
+    </div>
+
+    @if (reqs.Count < 2)
+    {
+        <div class="alert alert-info mt-3">Pick at least 2 programs from your <a asp-action="Index">shortlist</a> to compare.</div>
+    }
+    else
+    {
+        <div class="table-responsive card-soft mt-3">
+            <table class="table compare-table table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:190px"></th>
+                        @foreach (var r in reqs)
+                        {
+                            <th class="text-center">
+                                <div style="font-size:1.6rem">@r.University?.Country?.FlagEmoji</div>
+                                <div class="fw-bold">@r.University?.Name</div>
+                                <div class="small text-muted-2 fw-normal">@r.Program?.Name</div>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.Label</td>
+                            @foreach (var cell in row.Cells)
+                            {
+                                <td class="text-center @(cell.Item2 ? "best" : "")">@cell.Item1</td>
+                            }
+                        </tr>
+                    }
+                    <tr>
+                        <td>Your verdict</td>
+                        @foreach (var r in reqs)
+                        {
+                            evals.TryGetValue(r.Id, out var report);
+                            <td class="text-center"><partial name="Partial/_EligibilityBadge" model="report" /></td>
+                        }
+                    </tr>
+                    <tr>
+                        <td>Actions</td>
+                        @foreach (var r in reqs)
+                        {
+                            <td class="text-center text-nowrap">
+                                <a class="btn btn-sm btn-navy" asp-controller="Universities" asp-action="Details" asp-route-id="@r.Id">Details</a>
+                                <form asp-controller="Tracker" asp-action="Add" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="requirementId" value="@r.Id" />
+                                    <button class="btn btn-sm btn-gold" type="submit">Track</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="input-hint mt-2">Green cells mark the best value in that row (lowest cost / highest rank). Verdicts come from your saved profile.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary mt-1">← Back to shortlist</a>
+    }
+</div>

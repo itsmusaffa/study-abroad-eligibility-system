@@ -1,0 +1,17 @@
+@model University
+@{
+    ViewData["Title"] = "Add University";
+}
+<div class="container py-4" style="max-width:900px">
+    <span class="eyebrow">Admin</span>
+    <h1 class="display-serif">Add university</h1>
+    <form asp-action="Create" method="post" class="card-soft p-4 mt-3">
+        @Html.AntiForgeryToken()
+        <partial name="_UniversityForm" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold btn-lg">Save university</button>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

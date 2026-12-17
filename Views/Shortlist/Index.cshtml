@@ -1,0 +1,104 @@
+@model List<Shortlist>
+@{
+    ViewData["Title"] = "My Shortlist";
+    var evals = ViewBag.Evaluations as Dictionary<int, EligibilityReport> ?? new();
+    var tracked = ViewBag.TrackedIds as HashSet<int> ?? new();
+    var profile = ViewBag.Profile as StudentProfile;
+}
+<div class="container py-4">
+    <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+            <span class="eyebrow">@Model.Count saved</span>
+            <h1 class="display-serif mb-1">My shortlist</h1>
+            <p class="text-muted-2 mb-0">Tick up to 4 programs, then compare side by side — cost, requirements and your verdict.</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            @if (Model.Count >= 2)
+            {
+                <button type="button" class="btn btn-gold" id="compareBtn">Compare selected (<span id="compareCount">0</span>)</button>
+            }
+            <a class="btn btn-navy" asp-controller="Universities" asp-action="Index">+ Browse more</a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="display-serif" style="font-size:2.6rem">🗂️</div>
+            <h3>Nothing shortlisted yet</h3>
+            <p class="text-muted-2">Browse universities, tap the ☆ button, and they will appear here.</p>
+            <a asp-controller="Universities" asp-action="Index" class="btn btn-gold btn-lg">Find universities</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mt-1" id="shortlistGrid">
+            @foreach (var item in Model)
+            {
+                var r = item.Requirement!;
+                var uni = r.University!;
+                var country = uni.Country!;
+                evals.TryGetValue(r.Id, out var report);
+                <div class="col-md-6 col-xl-4">
+                    <div class="card-soft card-lift h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="font-size:1.7rem">@country.FlagEmoji</span>
+                                <div>
+                                    <div class="fw-bold text-navy lh-sm">@uni.Name</div>
+                                    <div class="small text-muted-2">@uni.City · @country.Name</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="form-check-input compare-check" style="width:20px;height:20px" value="@r.Id" aria-label="Select for comparison" />
+                        </div>
+                        <div class="small mt-2"><span class="badge-soft badge-soft-sky">@r.Program?.Name</span> <span class="badge-soft badge-soft-slate">@r.Intake</span></div>
+                        <ul class="small list-unstyled mt-2 mb-2 flex-fill">
+                            <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Tuition/yr</span><strong>$@r.TuitionPerYearUsd.ToString("N0")</strong></li>
+                            <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Min CGPA / IELTS</span><strong>@r.MinCgpa.ToString("0.00") / @r.MinIelts.ToString("0.0")</strong></li>
+                            <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Deadline</span><strong>@(r.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "Open")</strong></li>
+                            <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Your verdict</span><partial name="Partial/_EligibilityBadge" model="report" /></li>
+                        </ul>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-navy flex-fill" asp-controller="Universities" asp-action="Details" asp-route-id="@r.Id">Details</a>
+                            @if (!tracked.Contains(r.Id))
+                            {
+                                <form asp-controller="Tracker" asp-action="Add" method="post" class="flex-fill">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="requirementId" value="@r.Id" />
+                                    <button class="btn btn-sm btn-outline-secondary w-100" type="submit">Track</button>
+                                </form>
+                            }
+                            <form asp-controller="Shortlist" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requirementId" value="@r.Id" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <p class="input-hint mt-3 no-print">Select 2–4 programs with the checkbox, then press “Compare selected”.</p>
+    }
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    var btn = document.getElementById('compareBtn');
+    if (!btn) return;
+    var countEl = document.getElementById('compareCount');
+    function refresh() {
+        var checked = document.querySelectorAll('.compare-check:checked');
+        countEl.textContent = checked.length;
+        btn.disabled = checked.length < 2;
+    }
+    document.querySelectorAll('.compare-check').forEach(function (cb) { cb.addEventListener('change', refresh); });
+    btn.addEventListener('click', function () {
+        var ids = Array.from(document.querySelectorAll('.compare-check:checked')).slice(0, 4).map(function (cb) { return cb.value; });
+        if (ids.length >= 2) window.location.href = '@Url.Action("Compare", "Shortlist")?ids=' + ids.join(',');
+    });
+    refresh();
+})();
+</script>
+}

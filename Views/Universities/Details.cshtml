@@ -1,0 +1,164 @@
+@model Requirement
+@{
+    var uni = Model.University!;
+    var country = uni.Country!;
+    var report = ViewBag.Report as EligibilityReport;
+    bool shortlisted = ViewBag.Shortlisted == true;
+    bool tracked = ViewBag.Tracked == true;
+    var otherOptions = ViewBag.OtherOptions as List<Requirement> ?? new();
+    ViewData["Title"] = uni.Name + " — " + Model.Program?.Name;
+    var yearly = Model.TuitionPerYearUsd + country.LivingCostPerYearUsd;
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="small"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Universities" asp-action="Index">Universities</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Countries" asp-action="Details" asp-route-id="@country.Id">@country.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@uni.Name</li>
+    </ol></nav>
+
+    <div class="card-soft p-4 p-md-4 d-flex flex-wrap gap-3 align-items-center" style="background:linear-gradient(120deg,var(--navy-900),var(--navy-700)); border:none">
+        <span style="font-size:3.4rem">@country.FlagEmoji</span>
+        <div class="flex-fill">
+            <h1 class="text-white display-serif mb-1" style="font-size:1.7rem">@uni.Name</h1>
+            <div style="color:#cdd8e2">@uni.City · @country.Name @(uni.WorldRanking.HasValue ? $"· #{uni.WorldRanking} world (approx.)" : "")</div>
+            <div class="mt-1"><span class="badge-soft badge-soft-gold">@Model.Program?.Name</span> <span class="badge-soft badge-soft-sky">@Model.Intake</span> @if (Model.ScholarshipAvailable) { <span class="badge-soft badge-soft-green">Scholarship available</span> }</div>
+        </div>
+        <div class="text-end">
+            <div class="display-serif text-gold" style="font-size:2rem">$@Model.TuitionPerYearUsd.ToString("N0")</div>
+            <div class="small" style="color:#a9bccd">tuition / year</div>
+            @if (!string.IsNullOrEmpty(uni.Website)) { <a href="@uni.Website" target="_blank" rel="noopener" class="small" style="color:#ffd97a">Official site ↗</a> }
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <!-- Requirements grid -->
+            <div class="card-soft p-4">
+                <h4 class="fw-bold text-navy">Admission requirements</h4>
+                <div class="row g-3 mt-1 text-center">
+                    @foreach (var stat in new (string Label, string Value, string Sub)[] {
+                        ("Minimum CGPA", Model.MinCgpa.ToString("0.00"), "out of 4.00"),
+                        ("Minimum IELTS", Model.MinIelts.ToString("0.0"), "Academic"),
+                        ("Minimum TOEFL", Model.MinToefl.ToString(), "iBT"),
+                        ("Duration", Model.DurationYears + " yr", "full time"),
+                        ("Deadline", Model.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "Open", Model.Intake),
+                    })
+                    {
+                        <div class="col-6 col-md-4">
+                            <div class="border rounded-3 p-3 h-100" style="background:#fbfaf6">
+                                <div class="small text-uppercase text-muted-2" style="letter-spacing:.08em; font-size:.68rem">@stat.Label</div>
+                                <div class="display-serif text-navy" style="font-size:1.6rem">@stat.Value</div>
+                                <div class="small text-muted-2">@stat.Sub</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(uni.Description)) { <p class="small text-muted-2 mt-3 mb-0">@uni.Description</p> }
+            </div>
+
+            <!-- Cost snapshot -->
+            <div class="card-soft p-4 mt-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h4 class="fw-bold text-navy mb-0">Cost snapshot</h4>
+                    <a class="btn btn-sm btn-navy" asp-controller="Cost" asp-action="Index" asp-route-requirementId="@Model.Id">Full breakdown →</a>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-4"><div class="cost-bar tuition mb-1"><div style="width:@(yearly == 0 ? 0 : (int)(Model.TuitionPerYearUsd * 100 / yearly))%"></div></div><div class="small"><strong>$@Model.TuitionPerYearUsd.ToString("N0")</strong><br />tuition</div></div>
+                    <div class="col-4"><div class="cost-bar living mb-1"><div style="width:@(yearly == 0 ? 0 : (int)(country.LivingCostPerYearUsd * 100 / yearly))%"></div></div><div class="small"><strong>$@country.LivingCostPerYearUsd.ToString("N0")</strong><br />living (@country.Name)</div></div>
+                    <div class="col-4"><div class="small pt-1"><strong>$@country.VisaFeeUsd.ToString("N0")</strong> one-time visa fee<br /><span class="text-muted-2">+ $@country.RequiredFundsUsd.ToString("N0") proof of funds</span></div></div>
+                </div>
+            </div>
+
+            @if (otherOptions.Any())
+            {
+                <div class="card-soft p-4 mt-4">
+                    <h5 class="fw-bold text-navy">Other programs at @uni.Name</h5>
+                    <ul class="mb-0">
+                        @foreach (var o in otherOptions)
+                        {
+                            <li class="small py-1"><a asp-action="Details" asp-route-id="@o.Id" class="text-decoration-none fw-semibold">@o.Program?.Name</a> — $@o.TuitionPerYearUsd.ToString("N0")/yr · CGPA @o.MinCgpa.ToString("0.00") · IELTS @o.MinIelts.ToString("0.0") · @o.Intake</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Eligibility verdict -->
+            <div class="card-soft p-4" style="border-left:6px solid @(report?.Status == EligibilityStatus.Eligible ? "var(--green)" : report?.Status == EligibilityStatus.Borderline ? "var(--gold)" : report == null ? "#cdd8e2" : "var(--red)")">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold text-navy mb-0">Your verdict</h4>
+                    <partial name="Partial/_EligibilityBadge" model="report" />
+                </div>
+                @if (report == null)
+                {
+                    <p class="small text-muted-2 mt-2 mb-2">Sign in and complete your profile to see a live verdict for this program.</p>
+                    <a class="btn btn-gold w-100" asp-controller="Profile" asp-action="Index">Complete my profile</a>
+                }
+                else if (report.Gaps.Any())
+                {
+                    <p class="small text-muted-2 mt-2 mb-1">Here is exactly what stands between you and this offer:</p>
+                    <partial name="Partial/_GapList" model="report" />
+                }
+                else
+                {
+                    <p class="small text-muted-2 mt-2 mb-2">You clear the CGPA, language and budget bars with room to spare. Apply with confidence — and still submit a complete application.</p>
+                }
+            </div>
+
+            <!-- Actions -->
+            <div class="card-soft p-4 mt-3">
+                <h5 class="fw-bold text-navy">Take action</h5>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-grid gap-2">
+                        @if (shortlisted)
+                        {
+                            <form asp-controller="Shortlist" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requirementId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-outline-warning w-100">★ Remove from shortlist</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-controller="Shortlist" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requirementId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-gold w-100">☆ Add to shortlist</button>
+                            </form>
+                        }
+                        @if (tracked)
+                        {
+                            <a class="btn btn-navy w-100" asp-controller="Tracker" asp-action="Index">✓ Tracking — open tracker</a>
+                        }
+                        else
+                        {
+                            <form asp-controller="Tracker" asp-action="Add" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requirementId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-navy w-100">Track this application</button>
+                            </form>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-navy w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Log in to shortlist &amp; track</a>
+                }
+            </div>
+
+            <!-- Country document preview -->
+            <div class="card-soft p-4 mt-3">
+                <h5 class="fw-bold text-navy small text-uppercase" style="letter-spacing:.1em">@country.Name visa documents</h5>
+                <ul class="list-unstyled small mb-0">
+                    @foreach (var doc in country.Documents.Take(5))
+                    {
+                        <li class="py-1 d-flex gap-2"><span class="text-success">•</span>@doc.Name</li>
+                    }
+                </ul>
+                <a class="small fw-semibold" asp-controller="Countries" asp-action="Details" asp-route-id="@country.Id">See full checklist →</a>
+            </div>
+        </div>
+    </div>
+</div>

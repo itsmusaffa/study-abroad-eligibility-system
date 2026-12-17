@@ -1,0 +1,192 @@
+@{
+    ViewData["Title"] = "Home";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var featuredCountries = ViewBag.FeaturedCountries as List<Country> ?? new();
+    var upcoming = ViewBag.UpcomingDeadlines as List<ApplicationTracker> ?? new();
+    var hasProfile = ViewBag.HasProfile is bool b && b;
+}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="eyebrow" style="color:#ffd97a">Your future, one border away</span>
+                <h1 class="mt-2 mb-3">Study abroad with a <span class="hl">data-backed plan</span>, not guesswork.</h1>
+                <p class="lead mb-4">Enter your CGPA, IELTS and budget — get the universities you are actually eligible for, what it will cost, which documents you need, and a deadline tracker to keep your application on time.</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    @if (isAuth)
+                    {
+                        <a class="btn btn-gold btn-lg px-4" asp-controller="Eligibility" asp-action="Index">Check my eligibility</a>
+                        <a class="btn btn-outline-gold btn-lg px-4" asp-controller="Universities" asp-action="Index">Find universities</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-gold btn-lg px-4" asp-controller="Account" asp-action="Register">Get started — it's free</a>
+                        <a class="btn btn-outline-gold btn-lg px-4" asp-controller="Universities" asp-action="Index">Explore universities</a>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-3 small" style="color:#a9bccd">
+                    <span class="d-flex align-items-center gap-1"><svg width="15" height="15" viewBox="0 0 16 16" fill="#7fe0c3"><path d="M8 1l2.1 4.2 4.6.7-3.3 3.2.8 4.6L8 16l-4.2-2.3.8-4.6L1.3 5.9l4.6-.7z" transform="scale(.9) translate(.8 .8)"/></svg> 8 destination countries</span>
+                    <span class="d-flex align-items-center gap-1"><svg width="15" height="15" viewBox="0 0 16 16" fill="#7fe0c3"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> Rule-based eligibility checks</span>
+                    <span class="d-flex align-items-center gap-1"><svg width="15" height="15" viewBox="0 0 16 16" fill="#7fe0c3"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> Free for IUBAT students</span>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="~/images/hero-study-abroad.png" alt="International students on a golden globe surrounded by world landmarks" class="img-fluid hero-img" style="max-height: 440px; object-fit: cover;" />
+            </div>
+        </div>
+    </div>
+    <!-- Stats strip -->
+    <div class="border-top border-white border-opacity-10" style="background:rgba(0,0,0,.22)">
+        <div class="container py-3">
+            <div class="row g-2 text-center">
+                <div class="col-6 col-md-3"><div class="stat-chip"><div class="num">@ViewBag.CountryCount</div><div class="lbl">Countries</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-chip"><div class="num">@ViewBag.UniversityCount</div><div class="lbl">Universities</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-chip"><div class="num">@ViewBag.ProgramCount</div><div class="lbl">Programs</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-chip"><div class="num">@ViewBag.RequirementCount</div><div class="lbl">Requirements tracked</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (isAuth)
+{
+    <div class="container mt-4">
+        @if (!hasProfile)
+        {
+            <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm">
+                <div><strong>Your profile is incomplete.</strong> Add your CGPA &amp; language score to unlock the eligibility checker.</div>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-navy btn-sm">Complete profile</a>
+            </div>
+        }
+        @if (upcoming.Any())
+        {
+            <div class="card-soft p-3 mb-2 d-flex align-items-center gap-3 flex-wrap">
+                <svg width="26" height="26" viewBox="0 0 16 16" fill="#d18a00"><path d="M8 1a6.5 6.5 0 0 0-6.5 6.5V11l-1 2.5a.5.5 0 0 0 .6.65h3.2a3.5 3.5 0 0 0 6.4 0h3.2a.5.5 0 0 0 .6-.65L13.5 11V7.5A6.5 6.5 0 0 0 8 1z" transform="scale(.92) translate(.6 .6)" opacity=".9"/></svg>
+                <div class="flex-fill">
+                    <strong class="text-navy">Your upcoming deadlines:</strong>
+                    @foreach (var app in upcoming)
+                    {
+                        var dl = app.EffectiveDeadline;
+                        <span class="badge-soft badge-soft-amber ms-1">@app.Requirement?.University?.Name — @(dl?.ToString("dd MMM yyyy") ?? "no deadline")</span>
+                    }
+                </div>
+                <a asp-controller="Tracker" asp-action="Index" class="btn btn-outline-secondary btn-sm">Open tracker</a>
+            </div>
+        }
+    </div>
+}
+
+<!-- ============ FEATURES ============ -->
+<section class="container py-5">
+    <div class="text-center mb-4">
+        <span class="eyebrow">Everything in one place</span>
+        <h2 class="section-title justify-content-center mt-2"><span class="tick"></span>What the system does<span class="tick"></span></h2>
+        <p class="text-muted-2 mb-0">From first shortlist to visa interview — a single workflow.</p>
+    </div>
+    <div class="row g-4">
+        @{
+            var features = new (string Title, string Desc, string Svg)[]
+            {
+                ("Academic profile", "Store your CGPA (IUBAT 4.00 scale), IELTS/TOEFL, budget, preferred program and intake in one secure profile.",
+                 "<path d='M8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5'/>"),
+                ("Eligibility checker", "Rule-based comparison against every requirement in the database — Eligible, Borderline, or Not Eligible with the exact gap.",
+                 "<path d='M2 8.5l4 4L14 4.5'/>"),
+                ("Cost estimator", "Yearly and full-program cost: tuition + living + visa fee, with an approximate BDT figure and your budget check.",
+                 "<circle cx='8' cy='8' r='6.2'/><path d='M8 4.8v6.4M6 6.4h3a1.4 1.4 0 0 1 0 2.8H6.6'/>"),
+                ("Shortlist & compare", "Save universities and compare up to 4 side by side — cost, CGPA, IELTS, deadline, ranking, scholarships.",
+                 "<path d='M3 3h10M3 8h10M3 13h6'/>"),
+                ("Country & visa guide", "Visa requirements, required funds, language score, living cost and a country-specific document checklist.",
+                 "<circle cx='8' cy='8' r='6.5'/><path d='M1.5 8h13M8 1.5a11 11 0 0 1 0 13M8 1.5a11 11 0 0 0 0 13'/>"),
+                ("Application tracker", "Document checklist per application, status pipeline (Planning → Visa), deadlines and progress tracking.",
+                 "<rect x='2' y='2.5' width='12' height='11' rx='2'/><path d='M5 6h6M5 9.5h6M5 12.8h3'/>"),
+            };
+        }
+        @foreach (var f in features)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card-soft card-lift h-100 p-4">
+                    <span class="d-inline-grid place-items-center rounded-3 mb-3" style="width:52px;height:52px;background:#fdf3d7">
+                        <svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="#b87700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(f.Svg)</svg>
+                    </span>
+                    <h5 class="fw-bold text-navy">@f.Title</h5>
+                    <p class="text-muted-2 small mb-0">@f.Desc</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section style="background:var(--navy-900)" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="eyebrow" style="color:#ffd97a">How it works</span>
+            <h2 class="section-title justify-content-center mt-2" style="color:#fff"><span class="tick"></span><span style="color:#fff">Three steps to your admit</span><span class="tick"></span></h2>
+        </div>
+        <div class="row g-4 text-center">
+            @{
+                var steps = new (string N, string T, string D)[]
+                {
+                    ("1", "Build your profile", "Register, then enter your CGPA, English test score and yearly budget once."),
+                    ("2", "See where you match", "Instantly get Eligible / Borderline / Not Eligible verdicts with the gaps to fix."),
+                    ("3", "Track every document", "Shortlist, compare costs, then track each application's checklist and deadline."),
+                };
+            }
+            @foreach (var s in steps)
+            {
+                <div class="col-md-4">
+                    <div class="p-4 h-100 rounded-4" style="background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1)">
+                        <div class="display-serif" style="font-size:2.6rem; color:var(--gold); line-height:1">@s.N</div>
+                        <h5 class="text-white mt-2">@s.T</h5>
+                        <p class="small mb-0" style="color:#a9bccd">@s.D</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ FEATURED COUNTRIES ============ -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+            <span class="eyebrow">Destinations</span>
+            <h2 class="section-title mt-1 mb-0"><span class="tick"></span>Popular study destinations</h2>
+        </div>
+        <a asp-controller="Countries" asp-action="Index" class="btn btn-navy btn-sm">View all countries →</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var c in featuredCountries)
+        {
+            <div class="col-6 col-md-3">
+                <a class="card-soft card-lift text-decoration-none h-100 p-3 d-flex flex-column align-items-center text-center" asp-controller="Countries" asp-action="Details" asp-route-id="@c.Id">
+                    <div class="flag-badge">@c.FlagEmoji</div>
+                    <div class="fw-bold text-navy mt-2">@c.Name</div>
+                    <div class="country-meta">From $@c.LivingCostPerYearUsd.ToString("N0")/yr living</div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="container pb-5">
+    <div class="card-soft p-4 p-md-5 text-center" style="background:linear-gradient(135deg,#fdf6e3,#f7f5f0); border:1px solid #f0dfae">
+        <h3 class="mb-2">Ready to find out where you stand?</h3>
+        <p class="text-muted-2 mb-3">It takes two minutes to enter your profile — and zero to get your first eligibility report.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            @if (isAuth)
+            {
+                <a asp-controller="Eligibility" asp-action="Index" class="btn btn-gold btn-lg px-4">Open my eligibility report</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-gold btn-lg px-4">Create my free account</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-navy btn-lg px-4">I already have an account</a>
+            }
+        </div>
+        <p class="small text-muted-2 mt-3 mb-0">Demo login — student: <span class="kbd-demo">demo@iubat.edu</span> / <span class="kbd-demo">Student@123</span> &nbsp;·&nbsp; admin: <span class="kbd-demo">admin@iubat.edu</span> / <span class="kbd-demo">Admin@123</span></p>
+    </div>
+</section>

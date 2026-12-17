@@ -1,0 +1,50 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<div class="container py-4">
+    <div class="row card-soft overflow-hidden shadow" style="border:none">
+        <div class="col-lg-5 p-4 p-md-5 bg-white order-2 order-lg-1">
+            <span class="eyebrow">Free registration</span>
+            <h2 class="display-serif mt-1">Create your account</h2>
+            <p class="text-muted-2 small">Two minutes now saves months of uncertainty later.</p>
+            <form asp-action="Register" method="post" class="mt-3">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Musaffa Rahman" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="you@iubat.ac.bd" autocomplete="username" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat the password" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-gold btn-lg w-100">Create my account</button>
+            </form>
+            <p class="small mt-3 mb-0">Already registered? <a asp-controller="Account" asp-action="Login" class="fw-bold text-navy">Log in</a></p>
+        </div>
+        <div class="col-lg-7 p-0 d-none d-lg-block position-relative order-1 order-lg-2" style="min-height:420px">
+            <img src="~/images/campus-auth.png" alt="Campus at dusk" class="w-100 h-100" style="object-fit:cover; position:absolute; inset:0" />
+            <div class="position-absolute bottom-0 start-0 end-0 p-4" style="background:linear-gradient(transparent, rgba(11,29,44,.92))">
+                <p class="display-serif text-white mb-1" style="font-size:1.35rem">Your admit letter is waiting on the other side.</p>
+                <ul class="small mb-0" style="color:#ffd97a; list-style:none; padding-left:0">
+                    <li>✓ Instant eligibility verdicts</li>
+                    <li>✓ Cost &amp; funding picture per university</li>
+                    <li>✓ Document checklist that never lets a deadline slip</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

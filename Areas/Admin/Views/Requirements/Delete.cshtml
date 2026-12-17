@@ -1,0 +1,19 @@
+@model Requirement
+@{
+    ViewData["Title"] = "Delete requirement";
+}
+<div class="container py-5" style="max-width:640px">
+    <div class="card-soft p-4 text-center" style="border-top:6px solid var(--red)">
+        <div class="display-serif" style="font-size:2.4rem">🗑️</div>
+        <h2 class="display-serif" style="font-size:1.4rem">Delete this requirement?</h2>
+        <p class="text-muted-2">@Model.University?.Name — @Model.Program?.Name (@Model.Intake).<br />@Model.Applications.Count student(s) track this; deletion is blocked while any do.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <form asp-action="DeleteConfirmed" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger btn-lg">Yes, delete</button>
+            </form>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Keep it</a>
+        </div>
+    </div>
+</div>

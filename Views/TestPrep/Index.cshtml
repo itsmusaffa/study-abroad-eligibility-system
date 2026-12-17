@@ -1,0 +1,112 @@
+@model IeltsCalculatorVm
+@using StudyAbroad.Services
+@{
+    ViewData["Title"] = "IELTS Band Calculator";
+}
+
+<div class="container py-4">
+    <div class="page-header">
+        <span class="eyebrow">IELTS Academic — band calculator</span>
+        <h1 class="display-serif mb-1">IELTS band score calculator</h1>
+        <p class="text-muted-2 mb-0">Enter your raw Listening/Reading scores (0–40) and your Writing/Speaking bands (0–9) to compute your overall IELTS band.</p>
+        <div class="divider-gold mt-2"></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Calculator form -->
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <form asp-action="Index" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <h5 class="fw-bold text-navy border-bottom pb-2 mb-3">Section scores</h5>
+
+                    <div class="col-12">
+                        <label asp-for="ListeningRaw" class="form-label"></label>
+                        <input asp-for="ListeningRaw" type="number" min="0" max="40" class="form-control" />
+                        <div class="input-hint">Listening raw score — 0 to 40</div>
+                        <span asp-validation-for="ListeningRaw" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ReadingRaw" class="form-label"></label>
+                        <input asp-for="ReadingRaw" type="number" min="0" max="40" class="form-control" />
+                        <div class="input-hint">Reading — Academic raw score — 0 to 40</div>
+                        <span asp-validation-for="ReadingRaw" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="WritingBand" class="form-label"></label>
+                        <input asp-for="WritingBand" type="number" step="0.5" min="0" max="9" class="form-control" />
+                        <span asp-validation-for="WritingBand" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="SpeakingBand" class="form-label"></label>
+                        <input asp-for="SpeakingBand" type="number" step="0.5" min="0" max="9" class="form-control" />
+                        <span asp-validation-for="SpeakingBand" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-gold btn-lg px-4">Compute overall band</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        @if (Model.Result is { } r)
+        {
+            <div class="col-lg-6">
+                <div class="card-soft p-4 h-100" style="background:var(--navy-900); color:#fff; border:none">
+                    <h5 class="fw-bold text-gold border-bottom border-secondary pb-2 mb-3">Your result</h5>
+
+                    <div class="text-center mb-4">
+                        <div class="display-serif" style="font-size:4rem; color:var(--gold)">@r.Overall.ToString("0.0")</div>
+                        <div class="small text-muted-2 text-uppercase" style="letter-spacing:.15em">Overall IELTS band</div>
+                    </div>
+
+                    <table class="table table-sm mb-3" style="color:#e8edf3">
+                        <thead>
+                            <tr><th style="color:#a9bccd">Section</th><th style="color:#a9bccd" class="text-end">Band</th><th style="color:#a9bccd" class="text-end">Detail</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Listening</td><td class="text-end fw-bold">@r.Listening.Band.ToString("0.0")</td><td class="text-end small">@r.Listening.Detail</td></tr>
+                            <tr><td>Reading (Academic)</td><td class="text-end fw-bold">@r.Reading.Band.ToString("0.0")</td><td class="text-end small">@r.Reading.Detail</td></tr>
+                            <tr><td>Writing</td><td class="text-end fw-bold">@r.Writing.Band.ToString("0.0")</td><td class="text-end small">@r.Writing.Detail</td></tr>
+                            <tr><td>Speaking</td><td class="text-end fw-bold">@r.Speaking.Band.ToString("0.0")</td><td class="text-end small">@r.Speaking.Detail</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert alert-info" style="background:var(--sky-soft); border:none; color:var(--sky); font-size:.85rem">
+                        <strong>Section average:</strong> @r.ExactAverage.ToString("0.00") → <strong>@r.Overall.ToString("0.0")</strong><br />
+                        <span class="small">@r.RoundingNote</span>
+                    </div>
+
+                    <div class="card-soft p-3 mt-3" style="background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12)">
+                        <h6 class="fw-bold text-gold text-uppercase small mb-2" style="letter-spacing:.12em">TOEFL equivalent</h6>
+                        <div class="stat-chip" style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15)">
+                            <div class="num" style="color:var(--gold)">@r.ToeflEquivalent.ToString("0")</div>
+                            <div class="lbl" style="color:#a9bccd">TOEFL iBT ≈</div>
+                        </div>
+                        <p class="input-hint mb-0" style="color:#a9bccd">Approximate ETS/IDP equivalency — verify on official test websites.</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4">
+        <div class="card-soft p-3">
+            <h6 class="fw-bold text-navy">How IELTS overall band is calculated</h6>
+            <ul class="small text-muted-2 mb-0">
+                <li>Listening and Reading are converted from raw scores (0–40) using official tables.</li>
+                <li>Writing and Speaking are examiner-scored bands (0–9, in 0.5 increments).</li>
+                <li>The four section scores are averaged, then rounded to the nearest 0.5 or whole band (<strong>.25 rounds up to .5</strong>; <strong>.75 rounds up to the next whole band</strong>).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,19 @@
+@model StudyProgram
+@{
+    ViewData["Title"] = "Delete program";
+}
+<div class="container py-5" style="max-width:640px">
+    <div class="card-soft p-4 text-center" style="border-top:6px solid var(--red)">
+        <div class="display-serif" style="font-size:2.4rem">🗑️</div>
+        <h2 class="display-serif">Delete “@Model.Name”?</h2>
+        <p class="text-muted-2">@Model.Requirements.Count requirement(s) use this program. Requirements must be deleted first — the delete is blocked while any exist.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <form asp-action="DeleteConfirmed" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger btn-lg">Yes, delete</button>
+            </form>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Keep it</a>
+        </div>
+    </div>
+</div>

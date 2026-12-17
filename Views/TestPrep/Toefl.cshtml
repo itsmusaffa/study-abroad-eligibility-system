@@ -1,0 +1,97 @@
+@model ToeflCalculatorVm
+@{
+    ViewData["Title"] = "TOEFL iBT Score Calculator";
+}
+
+<div class="container py-4">
+    <div class="page-header">
+        <span class="eyebrow">TOEFL iBT — score calculator</span>
+        <h1 class="display-serif mb-1">TOEFL iBT score calculator</h1>
+        <p class="text-muted-2 mb-0">Enter your section scores (0–30 each) to compute your total TOEFL iBT score and approximate IELTS equivalent.</p>
+        <div class="divider-gold mt-2"></div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Calculator form -->
+        <div class="col-lg-6">
+            <div class="card-soft p-4 h-100">
+                <form asp-action="Toefl" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <h5 class="fw-bold text-navy border-bottom pb-2 mb-3">Section scores</h5>
+
+                    <div class="col-6">
+                        <label asp-for="Reading" class="form-label"></label>
+                        <input asp-for="Reading" type="number" min="0" max="30" class="form-control" />
+                        <span asp-validation-for="Reading" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="Listening" class="form-label"></label>
+                        <input asp-for="Listening" type="number" min="0" max="30" class="form-control" />
+                        <span asp-validation-for="Listening" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="Speaking" class="form-label"></label>
+                        <input asp-for="Speaking" type="number" min="0" max="30" class="form-control" />
+                        <span asp-validation-for="Speaking" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-6">
+                        <label asp-for="Writing" class="form-label"></label>
+                        <input asp-for="Writing" type="number" min="0" max="30" class="form-control" />
+                        <span asp-validation-for="Writing" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-gold btn-lg px-4">Compute total score</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        @if (Model.Result is { } r)
+        {
+            <div class="col-lg-6">
+                <div class="card-soft p-4 h-100" style="background:var(--navy-900); color:#fff; border:none">
+                    <h5 class="fw-bold text-gold border-bottom border-secondary pb-2 mb-3">Your result</h5>
+
+                    <div class="text-center mb-4">
+                        <div class="display-serif" style="font-size:4rem; color:var(--gold)">@r.Total</div>
+                        <div class="small text-muted-2 text-uppercase" style="letter-spacing:.15em">TOEFL iBT total (out of 120)</div>
+                    </div>
+
+                    <table class="table table-sm mb-3" style="color:#e8edf3">
+                        <thead>
+                            <tr><th style="color:#a9bccd">Section</th><th style="color:#a9bccd" class="text-end">Score</th><th style="color:#a9bccd" class="text-end">Detail</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Reading</td><td class="text-end fw-bold">@r.Reading.Band</td><td class="text-end small">@r.Reading.Detail</td></tr>
+                            <tr><td>Listening</td><td class="text-end fw-bold">@r.Listening.Band</td><td class="text-end small">@r.Listening.Detail</td></tr>
+                            <tr><td>Speaking</td><td class="text-end fw-bold">@r.Speaking.Band</td><td class="text-end small">@r.Speaking.Detail</td></tr>
+                            <tr><td>Writing</td><td class="text-end fw-bold">@r.Writing.Band</td><td class="text-end small">@r.Writing.Detail</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert alert-info" style="background:var(--sky-soft); border:none; color:var(--sky); font-size:.85rem">
+                        <strong>Total:</strong> @r.Total / 120 → <strong>≈ @r.IeltsEquivalent.ToString("0.0")</strong> IELTS band<br />
+                        <span class="small">Approximate ETS/IDP equivalency — verify on official test websites.</span>
+                    </div>
+
+                    <div class="card-soft p-3 mt-3" style="background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12)">
+                        <h6 class="fw-bold text-gold text-uppercase small mb-2" style="letter-spacing:.12em">IELTS equivalent</h6>
+                        <div class="stat-chip" style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15)">
+                            <div class="num" style="color:var(--gold)">@r.IeltsEquivalent.ToString("0.0")</div>
+                            <div class="lbl" style="color:#a9bccd">IELTS band ≈</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

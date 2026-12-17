@@ -1,0 +1,19 @@
+@model Country
+@{
+    ViewData["Title"] = "Delete " + Model.Name;
+}
+<div class="container py-5" style="max-width:640px">
+    <div class="card-soft p-4 text-center" style="border-top:6px solid var(--red)">
+        <div class="display-serif" style="font-size:2.4rem">🗑️</div>
+        <h2 class="display-serif">Delete @Model.Name?</h2>
+        <p class="text-muted-2">This removes the country, its visa information and its document checklist. Universities linked to this country must be deleted first.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <form asp-action="DeleteConfirmed" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger btn-lg">Yes, delete</button>
+            </form>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Keep it</a>
+        </div>
+    </div>
+</div>

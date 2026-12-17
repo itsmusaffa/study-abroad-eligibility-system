@@ -1,0 +1,13 @@
+@model StudyAbroad.Models.ViewModels.EligibilityReport?
+@if (Model != null && Model.Gaps.Any())
+{
+    <ul class="list-unstyled small mb-0 mt-2">
+        @foreach (var gap in Model.Gaps)
+        {
+            <li class="d-flex align-items-start gap-2 mb-1">
+                <span aria-hidden="true">@(gap.IsFail ? "✕" : "△")</span>
+                <span class="@(gap.IsFail ? "text-danger" : "text-warning-emphasis")"><strong>@gap.Aspect:</strong> required @gap.Required, yours @gap.Yours — @gap.Gap</span>
+            </li>
+        }
+    </ul>
+}

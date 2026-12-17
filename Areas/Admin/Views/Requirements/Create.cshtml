@@ -1,0 +1,14 @@
+@model Requirement
+@{
+    ViewData["Title"] = "Add Requirement";
+}
+<div class="container py-4" style="max-width:900px">
+    <span class="eyebrow">Admin</span>
+    <h1 class="display-serif">Add requirement</h1>
+    <form asp-action="Create" method="post" class="card-soft p-4 mt-3">
+        @Html.AntiForgeryToken()
+        <partial name="_RequirementForm" model="Model" />
+        <div class="d-flex gap-2 mt-4"><button type="submit" class="btn btn-gold btn-lg">Save requirement</button><a class="btn btn-outline-secondary btn-lg" asp-action="Index">Cancel</a></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

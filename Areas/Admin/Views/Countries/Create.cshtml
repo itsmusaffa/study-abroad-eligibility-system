@@ -1,0 +1,17 @@
+@model Country
+@{
+    ViewData["Title"] = "Add Country";
+}
+<div class="container py-4" style="max-width:960px">
+    <span class="eyebrow">Admin</span>
+    <h1 class="display-serif">Add country</h1>
+    <form asp-action="Create" method="post" class="card-soft p-4 mt-3">
+        @Html.AntiForgeryToken()
+        <partial name="_CountryFormFields" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-gold btn-lg">Save country</button>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

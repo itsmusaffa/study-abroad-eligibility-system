@@ -1,0 +1,130 @@
+@model List<Requirement>
+@{
+    ViewData["Title"] = "Universities";
+    var countries = ViewBag.Countries as List<Country> ?? new();
+    var programs = ViewBag.Programs as List<StudyProgram> ?? new();
+    var evals = ViewBag.Evaluations as Dictionary<int, EligibilityReport> ?? new();
+    var shortlistIds = ViewBag.ShortlistIds as HashSet<int> ?? new();
+    var tuitionOptions = ViewBag.TuitionOptions as decimal[] ?? Array.Empty<decimal>();
+    bool hasProfile = ViewBag.HasProfile == true;
+}
+<div class="container py-4">
+    <span class="eyebrow">@Model.Count result(s)</span>
+    <h1 class="display-serif mb-1">Universities &amp; programs</h1>
+    <p class="text-muted-2">Filter by country, program, tuition and language requirement. @(hasProfile ? "Your eligibility verdict is shown per row." : "Sign in and complete your profile to see eligibility verdicts.")</p>
+
+    <form method="get" class="card-soft p-3 my-3 no-print">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small" for="search">Search</label>
+                <input type="text" class="form-control" id="search" name="search" value="@ViewBag.Search" placeholder="University, city, program…" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="countryId">Country</label>
+                <select class="form-select" id="countryId" name="countryId">
+                    <option value="">All countries</option>
+                    @foreach (var c in countries) { <option value="@c.Id" selected="@(ViewBag.CountryId as int? == c.Id)">@c.Name</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="programId">Program</label>
+                <select class="form-select" id="programId" name="programId">
+                    <option value="">All programs</option>
+                    @foreach (var p in programs) { <option value="@p.Id" selected="@(ViewBag.ProgramId as int? == p.Id)">@p.Name</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="maxTuition">Max tuition/yr</label>
+                <select class="form-select" id="maxTuition" name="maxTuition">
+                    <option value="">Any budget</option>
+                    @foreach (var t in tuitionOptions) { <option value="@t" selected="@(ViewBag.MaxTuition as decimal? == t)">$@t.ToString("N0")</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="sort">Sort by</label>
+                <select class="form-select" id="sort" name="sort">
+                    <option value="">Country</option>
+                    <option value="tuition_asc" selected="@(ViewBag.Sort as string == "tuition_asc")">Tuition: low → high</option>
+                    <option value="tuition_desc" selected="@(ViewBag.Sort as string == "tuition_desc")">Tuition: high → low</option>
+                    <option value="ranking" selected="@(ViewBag.Sort as string == "ranking")">World ranking</option>
+                    <option value="deadline" selected="@(ViewBag.Sort as string == "deadline")">Deadline (soonest)</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-navy">Filter</button>
+            </div>
+        </div>
+        <div class="row g-2 mt-2 align-items-center">
+            <div class="col-auto">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="eligibleOnly" name="eligibleOnly" value="true" checked="@(ViewBag.EligibleOnly == true)" @(hasProfile ? "" : "disabled") />
+                    <label class="form-check-label small" for="eligibleOnly">Hide “Not eligible” @(hasProfile ? "" : "(sign in + profile first)")</label>
+                </div>
+            </div>
+            <div class="col-auto ms-auto"><a class="btn btn-sm btn-outline-secondary" asp-action="Index">Reset filters</a></div>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="display-serif" style="font-size:2.4rem">🔍</div>
+            <h4>No programs match those filters</h4>
+            <p class="text-muted-2">Try widening the budget or clearing the search.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive card-soft">
+            <table class="table table-custom table-hover-soft mb-0 align-middle">
+                <thead>
+                    <tr><th>University</th><th>Program</th><th>Intake</th><th class="text-end">Tuition/yr</th><th>Min CGPA</th><th>IELTS</th><th>Eligibility</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        evals.TryGetValue(r.Id, out var report);
+                        var shortlisted = shortlistIds.Contains(r.Id);
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-navy"><span aria-hidden="true">@r.University?.Country?.FlagEmoji</span> @r.University?.Name</div>
+                                <div class="small text-muted-2">@r.University?.City, @r.University?.Country?.Name @(r.University?.WorldRanking.HasValue == true ? $"· #{r.University.WorldRanking}" : "")</div>
+                            </td>
+                            <td class="small">@r.Program?.Name @if (r.ScholarshipAvailable) { <span class="badge-soft badge-soft-gold" title="Scholarship available">Scholarship</span> }</td>
+                            <td class="small text-nowrap">@r.Intake<br /><span class="text-muted-2">due @(r.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "—")</span></td>
+                            <td class="text-end fw-semibold">$@r.TuitionPerYearUsd.ToString("N0")</td>
+                            <td>@r.MinCgpa.ToString("0.00")</td>
+                            <td>@r.MinIelts.ToString("0.0")</td>
+                            <td><partial name="Partial/_EligibilityBadge" model="report" /></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-navy" asp-action="Details" asp-route-id="@r.Id">View</a>
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    if (shortlisted)
+                                    {
+                                        <form asp-controller="Shortlist" asp-action="Remove" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requirementId" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Remove from shortlist">★</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Shortlist" asp-action="Add" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requirementId" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Add to shortlist">☆</button>
+                                        </form>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="input-hint mt-3">Tuition figures are USD per year from the built-in sample dataset (admin-editable). Always confirm on the university's official website.</p>
+</div>

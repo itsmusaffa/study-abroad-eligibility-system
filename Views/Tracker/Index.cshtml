@@ -1,0 +1,74 @@
+@model List<ApplicationTracker>
+@{
+    ViewData["Title"] = "Application Tracker";
+    var overdue = ViewBag.Overdue as List<ApplicationTracker> ?? new();
+    var dueSoon = ViewBag.DueSoon as List<ApplicationTracker> ?? new();
+}
+<div class="container py-4">
+    <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <span class="eyebrow">@Model.Count application(s)</span>
+            <h1 class="display-serif mb-1">Application tracker</h1>
+            <p class="text-muted-2 mb-0">Checklist per application, a status pipeline, and deadline reminders — newest deadlines first.</p>
+        </div>
+        <a class="btn btn-navy" asp-controller="Universities" asp-action="Index">+ Track another</a>
+    </div>
+
+    @if (overdue.Any())
+    {
+        <div class="alert alert-danger mt-2"><strong>⏰ Overdue!</strong> @overdue.Count deadline(s) have passed — @string.Join(", ", overdue.Select(a => a.Requirement?.University?.Name)). Update or archive these applications.</div>
+    }
+    @if (dueSoon.Any())
+    {
+        <div class="alert alert-warning mt-2"><strong>🔔 Due within 30 days:</strong> @string.Join(", ", dueSoon.Select(a => $"{a.Requirement?.University?.Name} ({a.EffectiveDeadline:dd MMM})"))</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="display-serif" style="font-size:2.6rem">🗒️</div>
+            <h3>Nothing being tracked yet</h3>
+            <p class="text-muted-2">Open any program page and press “Track this application” — a document checklist is created for you automatically.</p>
+            <a asp-controller="Universities" asp-action="Index" class="btn btn-gold btn-lg">Browse programs</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mt-1">
+            @foreach (var app in Model)
+            {
+                var r = app.Requirement!;
+                var uni = r.University!;
+                var dl = app.EffectiveDeadline;
+                var daysLeft = dl.HasValue ? (dl.Value.Date - DateTime.Today).Days : (int?)null;
+                string chipClass = daysLeft == null ? "badge-soft-slate" : daysLeft < 0 ? "badge-soft-red" : daysLeft <= 30 ? "badge-soft-amber" : "badge-soft-green";
+                string chipText = daysLeft == null ? "No deadline" : daysLeft < 0 ? $"Overdue by {-daysLeft}d" : daysLeft == 0 ? "Due today!" : $"{daysLeft}d left";
+                <div class="col-md-6 col-xl-4">
+                    <div class="card-soft card-lift h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="fw-bold text-navy lh-sm"><span aria-hidden="true">@uni.Country?.FlagEmoji</span> @uni.Name</div>
+                            <span class="badge-soft @app.Status.BadgeClass() text-nowrap">@app.Status.Label()</span>
+                        </div>
+                        <div class="small text-muted-2 mt-1">@r.Program?.Name · @r.Intake · @uni.Country?.Name</div>
+                        <div class="d-flex align-items-center justify-content-between small mt-2">
+                            <span class="text-muted-2">Deadline: <strong class="text-navy">@(dl?.ToString("dd MMM yyyy") ?? "—")</strong></span>
+                            <span class="badge-soft @chipClass">@chipText</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="d-flex justify-content-between small mb-1"><span class="text-muted-2">Documents</span><span class="fw-semibold">@app.DocsDone/@app.DocsTotal</span></div>
+                            <div class="progress-track"><div class="progress-fill" style="width:@app.ProgressPercent%"></div></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <a class="btn btn-sm btn-navy flex-fill" asp-action="Details" asp-route-id="@app.Id">Open checklist</a>
+                            <form asp-action="Remove" method="post" onsubmit="return confirm('Remove this application and its checklist?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@app.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,34 @@
+@model List<StudyProgram>
+@{
+    ViewData["Title"] = "Manage Programs";
+}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><span class="eyebrow">Admin</span><h1 class="display-serif mb-0">Programs</h1></div>
+        <a class="btn btn-gold" asp-action="Create">+ Add program</a>
+    </div>
+    <form method="get" class="row g-2 mt-2">
+        <div class="col-md-5"><input type="text" name="search" class="form-control" value="@ViewBag.Search" placeholder="Search program…" /></div>
+        <div class="col-auto"><button type="submit" class="btn btn-navy">Search</button></div>
+        <div class="col-auto"><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+    </form>
+    <div class="table-responsive card-soft mt-3">
+        <table class="table table-custom table-hover-soft mb-0">
+            <thead><tr><th>Program</th><th>Degree level</th><th>Used in</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.Name</strong></td>
+                        <td><span class="badge-soft badge-soft-slate">@p.DegreeLevel</span></td>
+                        <td>@p.Requirements.Count requirement(s)</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-navy" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@p.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

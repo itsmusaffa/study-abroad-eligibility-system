@@ -1,0 +1,55 @@
+@model Country
+<div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="United States" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" placeholder="US" maxlength="8" />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="FlagEmoji" class="form-label">Flag</label>
+        <input asp-for="FlagEmoji" class="form-control" placeholder="🇺🇸" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Currency" class="form-label">Currency</label>
+        <input asp-for="Currency" class="form-control" placeholder="USD" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="RequiredFundsUsd" class="form-label">Required funds (USD)</label>
+        <input asp-for="RequiredFundsUsd" type="number" min="0" step="100" class="form-control" />
+        <span asp-validation-for="RequiredFundsUsd" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="MinLanguageScore" class="form-label">Min IELTS (visa)</label>
+        <input asp-for="MinLanguageScore" type="number" min="0" max="9" step="0.5" class="form-control" />
+        <span asp-validation-for="MinLanguageScore" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="LivingCostPerYearUsd" class="form-label">Living cost / yr (USD)</label>
+        <input asp-for="LivingCostPerYearUsd" type="number" min="0" step="100" class="form-control" />
+        <span asp-validation-for="LivingCostPerYearUsd" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="VisaFeeUsd" class="form-label">Visa fee (USD)</label>
+        <input asp-for="VisaFeeUsd" type="number" min="0" step="5" class="form-control" />
+        <span asp-validation-for="VisaFeeUsd" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="VisaRequirements" class="form-label">Visa requirements</label>
+        <textarea asp-for="VisaRequirements" class="form-control" rows="7" placeholder="One requirement per line…"></textarea>
+        <div class="input-hint">Shown with line breaks on the country page. First line is used as the short visa-class label.</div>
+    </div>
+    <div class="col-12">
+        <label asp-for="WorkRights" class="form-label"></label>
+        <input asp-for="WorkRights" class="form-control" placeholder="e.g. 20 hrs/week during term" />
+    </div>
+    <div class="col-12">
+        <label asp-for="ScholarshipsNote" class="form-label"></label>
+        <input asp-for="ScholarshipsNote" class="form-control" placeholder="e.g. Chevening, university merit awards" />
+    </div>
+</div>

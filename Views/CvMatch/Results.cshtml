@@ -1,0 +1,112 @@
+@model List<CvMatchResult>
+@inject StudyAbroad.Services.CvMatchService Matcher
+@{
+    ViewData["Title"] = "CV Match — Results";
+    var cv = ViewBag.Cv as StudyAbroad.Models.CvUpload;
+}
+
+<div class="container py-4">
+    @if (cv == null)
+    {
+        <div class="alert alert-danger">CV record not found.</div>
+        return;
+    }
+
+    <div class="page-header">
+        <span class="eyebrow">Match results for @cv.OriginalFileName</span>
+        <h1 class="display-serif mb-1">Recommended programs</h1>
+        <p class="text-muted-2 mb-0">@cv.FieldOfStudy · @cv.ExperienceLevel · @cv.TargetCountry · $@cv.AnnualBudgetUsd.ToString("N0")/yr budget</p>
+        <div class="divider-gold mt-2"></div>
+    </div>
+
+    <a asp-action="Upload" class="btn btn-outline-secondary mb-3">Upload another CV</a>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card-soft p-5 text-center">
+            <div class="display-serif" style="font-size:3rem">🔍</div>
+            <h3>No matching programs found</h3>
+            <p class="text-muted-2">Try broadening your target country or increasing your budget.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var m in Model)
+            {
+                var pct = m.MatchScore;
+                var barColor = pct >= 70 ? "var(--green)" : pct >= 40 ? "var(--amber)" : "var(--red)";
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-soft p-3 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="fw-bold text-navy lh-sm">@m.UniversityName</div>
+                                <div class="small text-muted-2">@m.CountryFlag @m.CountryName · @m.City</div>
+                            </div>
+                            <span class="badge-soft @(pct >= 70 ? "badge-soft-green" : pct >= 40 ? "badge-soft-amber" : "badge-soft-red")">
+                                @pct% match
+                            </span>
+                        </div>
+
+                        <div class="small text-muted-2 mb-2">
+                            <strong>@m.ProgramName</strong> — @m.DegreeLevel · Intake: @m.Intake
+                        </div>
+
+                        <div class="flex-fill">
+                            <h6 class="fw-bold text-navy small text-uppercase mb-1" style="letter-spacing:.08em">Why this matches</h6>
+                            <ul class="small mb-0" style="color:var(--muted); list-style:none; padding-left:0">
+                                @foreach (var reason in m.Reasons)
+                                {
+                                    <li class="mb-1"><span style="color:var(--teal)">✓</span> @reason</li>
+                                }
+                                @if (!m.Reasons.Any())
+                                {
+                                    <li class="text-muted-2">General catalog match.</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="mt-2 p-2" style="background:var(--navy-100); border-radius:10px">
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <div class="text-muted-2 text-uppercase" style="font-size:.65rem; letter-spacing:.08em">Tuition / yr</div>
+                                    <div class="fw-bold">$@m.TuitionPerYearUsd.ToString("N0")</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted-2 text-uppercase" style="font-size:.65rem; letter-spacing:.08em">Living + visa</div>
+                                    <div class="fw-bold">$@((m.LivingCostPerYearUsd + m.VisaFeeUsd).ToString("N0"))</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted-2 text-uppercase" style="font-size:.65rem; letter-spacing:.08em">Min CGPA</div>
+                                    <div class="fw-bold">@m.MinCgpa.ToString("0.00")</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted-2 text-uppercase" style="font-size:.65rem; letter-spacing:.08em">IELTS / TOEFL</div>
+                                    <div class="fw-bold">@m.MinIelts.ToString("0.0") / @m.MinToefl</div>
+                                </div>
+                            </div>
+                            @if (m.ScholarshipAvailable)
+                            {
+                                <div class="mt-1"><span class="badge-soft badge-soft-gold" style="font-size:.7rem">🎓 Scholarship available</span></div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(m.WorkRights) && m.WorkRights != "Not listed")
+                            {
+                                <div class="mt-1"><span class="badge-soft badge-soft-blue" style="font-size:.7rem">💼 @m.WorkRights</span></div>
+                            }
+                        </div>
+
+                        <div class="mt-2 d-grid gap-2">
+                            <a class="btn btn-sm btn-navy w-100" asp-controller="Universities" asp-action="Details" asp-route-id="@m.RequirementId">University details</a>
+                            @if (!string.IsNullOrWhiteSpace(m.Website))
+                            {
+                                <a class="btn btn-sm btn-outline-gold w-100" href="@m.Website" target="_blank" rel="noopener">Visit website</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <p class="input-hint mt-3">Scores are based on your CV details vs. stored catalog data. Always verify with the official university & embassy sources.</p>
+    }
+</div>

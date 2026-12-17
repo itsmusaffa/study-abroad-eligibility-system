@@ -1,0 +1,42 @@
+@model List<Requirement>
+@{
+    ViewData["Title"] = "Manage Requirements";
+}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><span class="eyebrow">Admin</span><h1 class="display-serif mb-0">Requirements <span class="text-muted-2 fs-5">(@Model.Count)</span></h1></div>
+        <a class="btn btn-gold" asp-action="Create">+ Add requirement</a>
+    </div>
+    <form method="get" class="row g-2 mt-2">
+        <div class="col-md-4"><select name="universityId" class="form-select" asp-items="ViewBag.Universities"><option value="">All universities</option></select></div>
+        <div class="col-md-4"><select name="programId" class="form-select" asp-items="ViewBag.Programs"><option value="">All programs</option></select></div>
+        <div class="col-auto"><button type="submit" class="btn btn-navy">Filter</button></div>
+        <div class="col-auto"><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+    </form>
+    <div class="table-responsive card-soft mt-3">
+        <table class="table table-custom table-hover-soft mb-0">
+            <thead><tr><th>University</th><th>Program</th><th>Intake</th><th>Deadline</th><th class="text-end">Tuition/yr</th><th>Min CGPA</th><th>IELTS</th><th>TOEFL</th><th>Yrs</th><th>Sch.</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="small"><strong>@r.University?.Name</strong><br /><span class="text-muted-2">@r.University?.Country?.Name</span></td>
+                        <td class="small">@r.Program?.Name</td>
+                        <td class="small text-nowrap">@r.Intake</td>
+                        <td class="small text-nowrap">@(r.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "—")</td>
+                        <td class="text-end">$@r.TuitionPerYearUsd.ToString("N0")</td>
+                        <td>@r.MinCgpa.ToString("0.00")</td>
+                        <td>@r.MinIelts.ToString("0.0")</td>
+                        <td>@r.MinToefl</td>
+                        <td>@r.DurationYears</td>
+                        <td>@(r.ScholarshipAvailable ? "✓" : "—")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-navy" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@r.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@model StudyAbroad.Models.ViewModels.EligibilityReport?
+@if (Model == null)
+{
+    <span class="badge-soft badge-soft-slate" title="Sign in and complete your profile to see your verdict">No profile</span>
+}
+else if (Model.Status == StudyAbroad.Models.ViewModels.EligibilityStatus.Eligible)
+{
+    <span class="badge-soft badge-soft-green" title="You meet every requirement">✓ Eligible</span>
+}
+else if (Model.Status == StudyAbroad.Models.ViewModels.EligibilityStatus.Borderline)
+{
+    <span class="badge-soft badge-soft-amber" title="You are close — see the gaps">◐ Borderline</span>
+}
+else
+{
+    <span class="badge-soft badge-soft-red" title="One or more requirements not met">✕ Not eligible</span>
+}

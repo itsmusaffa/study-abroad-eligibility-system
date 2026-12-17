@@ -1,0 +1,38 @@
+@model List<University>
+@{
+    ViewData["Title"] = "Manage Universities";
+}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><span class="eyebrow">Admin</span><h1 class="display-serif mb-0">Universities</h1></div>
+        <a class="btn btn-gold" asp-action="Create">+ Add university</a>
+    </div>
+    <form method="get" class="row g-2 mt-2">
+        <div class="col-md-4"><input type="text" name="search" class="form-control" value="@ViewBag.Search" placeholder="Search name or city…" /></div>
+        <div class="col-md-3"><select name="countryId" class="form-select" asp-items="ViewBag.Countries"><option value="">All countries</option></select></div>
+        <div class="col-auto"><button type="submit" class="btn btn-navy">Filter</button></div>
+        <div class="col-auto"><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+    </form>
+    <div class="table-responsive card-soft mt-3">
+        <table class="table table-custom table-hover-soft mb-0">
+            <thead><tr><th>University</th><th>Country</th><th>City</th><th>Ranking</th><th>Requirements</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td><strong>@u.Name</strong>@if (!string.IsNullOrEmpty(u.Website)) { <br /><a class="small" href="@u.Website" target="_blank" rel="noopener">@u.Website</a> }</td>
+                        <td>@u.Country?.FlagEmoji @u.Country?.Name</td>
+                        <td>@u.City</td>
+                        <td>@(u.WorldRanking.HasValue ? "#" + u.WorldRanking : "—")</td>
+                        <td>@u.Requirements.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-navy" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@u.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="input-hint mt-2">Deleting a university cascades to its requirements (and students' shortlist entries for them). Tracked applications on those requirements are blocked from deleting the requirement — delete them from the student side first, or leave the requirement in place.</p>
+</div>

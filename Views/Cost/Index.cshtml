@@ -1,0 +1,161 @@
+@model CostPageViewModel
+@{
+    ViewData["Title"] = "Cost Estimator";
+    var e = Model.Estimate;
+    var profile = Model.Profile;
+    var rate = Model.BdtRate;
+    var optgroups = Model.Requirements
+        .GroupBy(r => r.University!.Country!)
+        .OrderBy(g => g.Key.Name);
+    var cheapest = Model.Requirements
+        .Select(r => new { r, Yearly = r.TuitionPerYearUsd + (r.University!.Country!.LivingCostPerYearUsd) })
+        .OrderBy(x => x.Yearly)
+        .Take(8)
+        .ToList();
+}
+<div class="container py-4">
+    <span class="eyebrow">Know the numbers first</span>
+    <h1 class="display-serif mb-1">Cost of attendance estimator</h1>
+    <p class="text-muted-2">Tuition + living + visa fee — the real yearly and full-program picture, in USD with approximate BDT at @rate.ToString("N0") taka per dollar. Rates and sample fees are editable by the administrator.</p>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-4">
+            <div class="card-soft p-4">
+                <h4 class="fw-bold text-navy">Build your estimate</h4>
+                <form method="get" asp-action="Index" class="mt-2">
+                    <label class="form-label" for="requirementId">University &amp; program</label>
+                    <select id="requirementId" name="requirementId" class="form-select">
+                        <option value="">— Choose one —</option>
+                        @foreach (var group in optgroups)
+                        {
+                            <optgroup label="@(group.Key.FlagEmoji + " " + group.Key.Name)">
+                                @foreach (var r in group)
+                                {
+                                    <option value="@r.Id" selected="@(Model.SelectedRequirementId == r.Id)">@r.University!.Name — @r.Program?.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-gold w-100 mt-3">Calculate estimate</button>
+                </form>
+
+                <hr class="my-3" />
+                @if (profile != null)
+                {
+                    <div class="small">
+                        <div class="text-uppercase text-muted-2 fw-bold" style="font-size:.7rem; letter-spacing:.1em">Your saved budget</div>
+                        <div class="fs-5 fw-bold text-navy">$@profile.AnnualBudgetUsd.ToString("N0") <span class="fs-6 text-muted-2">/ year (tuition)</span></div>
+                        <a asp-controller="Profile" asp-action="Index" class="small">Edit in profile →</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning small py-2 mb-0">You are not signed in (or have no profile), so budget checks are hidden. <a asp-controller="Profile" asp-action="Index">Complete your profile</a> to see them.</div>
+                }
+            </div>
+
+            <div class="card-soft p-4 mt-3">
+                <h6 class="fw-bold text-navy small text-uppercase" style="letter-spacing:.1em">Budgeting tips for Bangladeshi students</h6>
+                <ul class="small text-muted-2 mb-0">
+                    <li>Show liquid proof of funds — property papers alone are rarely accepted.</li>
+                    <li>German blocked account ≈ €11,904/yr is the visa benchmark there.</li>
+                    <li>Canada wants a GIC of CAD 20,635 plus first-year tuition.</li>
+                    <li>Add 10% buffer for health insurance, flights and deposits (UK: IHS surcharge is significant).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            @if (e == null)
+            {
+                <div class="card-soft h-100 d-flex flex-column align-items-center justify-content-center text-center p-5">
+                    <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#c8b26a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v10M9.5 9.5h3.6a1.8 1.8 0 0 1 0 3.6H10"/></svg>
+                    <h3 class="display-serif mt-3">Pick a program to see its true cost</h3>
+                    <p class="text-muted-2">Tuition is only part of it — living costs and visa fees vary hugely by country.</p>
+                </div>
+            }
+            else
+            {
+                <div class="card-soft p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 border-bottom pb-3">
+                        <div>
+                            <span class="eyebrow">Estimated cost</span>
+                            <h3 class="display-serif mb-0 mt-1">@e.FlagEmoji @e.Requirement.University!.Name</h3>
+                            <div class="text-muted-2">@e.Requirement.Program?.Name · @e.Requirement.Intake · @e.Requirement.DurationYears year(s)</div>
+                        </div>
+                        <a class="btn btn-navy btn-sm" asp-controller="Universities" asp-action="Details" asp-route-id="@e.Requirement.Id">View program →</a>
+                    </div>
+
+                    <table class="table mt-3 align-middle">
+                        <tbody>
+                            <tr><td>Tuition fee <span class="text-muted-2 small">per year</span></td><td class="text-end fw-semibold">$@e.TuitionPerYear.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.TuitionPerYear * rate).ToString("N0"))</td></tr>
+                            <tr><td>Living cost <span class="text-muted-2 small">per year (@e.CountryName)</span></td><td class="text-end fw-semibold">$@e.LivingPerYear.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.LivingPerYear * rate).ToString("N0"))</td></tr>
+                            <tr class="table-light"><td class="fw-bold">Yearly subtotal</td><td class="text-end fw-bold">$@e.YearlyTotal.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.YearlyTotal * rate).ToString("N0"))</td></tr>
+                            <tr><td>Visa fee <span class="text-muted-2 small">one-time</span></td><td class="text-end fw-semibold">$@e.VisaFee.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.VisaFee * rate).ToString("N0"))</td></tr>
+                            <tr><td>First-year cash requirement</td><td class="text-end fw-semibold">$@e.FirstYearTotal.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.FirstYearTotal * rate).ToString("N0"))</td></tr>
+                            <tr class="table-warning"><td class="fw-bold">Total for @e.Requirement.DurationYears year(s) <span class="small">(incl. visa fee)</span></td><td class="text-end fw-bold">$@e.ProgramTotal.ToString("N0")</td><td class="text-end text-muted-2 small">≈ BDT @((e.ProgramTotal * rate).ToString("N0"))</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert @(e.BudgetCoversYearly ? "alert-success" : "alert-danger") d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span>
+                            @if (e.Budget.HasValue)
+                            {
+                                if (e.BudgetCoversYearly)
+                                {
+                                    <text><strong>Budget OK.</strong> Your $@e.Budget.Value.ToString("N0")/yr tuition budget covers this program's $@e.TuitionPerYear.ToString("N0")/yr tuition.</text>
+                                }
+                                else
+                                {
+                                    <text><strong>Budget shortfall.</strong> You are <strong>$@e.BudgetShortfall.ToString("N0")/yr</strong> below the tuition of this program. Consider Germany (public universities) or scholarships.</text>
+                                }
+                            }
+                            else
+                            {
+                                <text>Sign in to compare this against your saved budget.</text>
+                            }
+                        </span>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Shortlist" asp-action="Add" method="post" class="d-flex gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requirementId" value="@e.Requirement.Id" />
+                                <button class="btn btn-navy btn-sm" type="submit">☆ Shortlist</button>
+                            </form>
+                        }
+                    </div>
+
+                    <div class="small text-muted-2 border rounded-3 p-3" style="background:#fbfaf6">
+                        <strong>Visa funds reality check (@e.CountryName):</strong> officers typically want evidence of
+                        <strong>$@e.RequiredFunds.ToString("N0")</strong> — about one year of tuition plus living — seasoned in a bank account (some countries want 28-day seasoning). Your path: bank statement → visa application → IHS/SEVIS/GIC or blocked account payment → interview.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Cheapest options -->
+    <div class="card-soft p-4 mt-4">
+        <h4 class="fw-bold text-navy">Most affordable programs <span class="small text-muted-2 fw-normal">(lowest yearly cost, all countries)</span></h4>
+        <div class="table-responsive mt-2">
+            <table class="table table-hover-soft align-middle mb-0">
+                <thead><tr><th>#</th><th>University</th><th>Program</th><th class="text-end">Tuition/yr</th><th class="text-end">+ Living</th><th class="text-end">Yearly total</th><th></th></tr></thead>
+                <tbody>
+                    @{ var i = 1; }
+                    @foreach (var x in cheapest)
+                    {
+                        <tr>
+                            <td class="text-muted-2">@(i++)</td>
+                            <td class="fw-semibold text-navy">@x.r.University?.Country?.FlagEmoji @x.r.University?.Name</td>
+                            <td class="small">@x.r.Program?.Name</td>
+                            <td class="text-end">$@x.r.TuitionPerYearUsd.ToString("N0")</td>
+                            <td class="text-end">$@x.r.University?.Country?.LivingCostPerYearUsd.ToString("N0")</td>
+                            <td class="text-end fw-bold">$@x.Yearly.ToString("N0")</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-requirementId="@x.r.Id">Estimate</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

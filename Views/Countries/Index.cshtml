@@ -1,0 +1,43 @@
+@model List<Country>
+@{
+    ViewData["Title"] = "Study Destinations";
+}
+<div class="container py-4">
+    <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <span class="eyebrow">8 destinations</span>
+            <h1 class="display-serif mb-1">Choose your study destination</h1>
+            <p class="text-muted-2 mb-0">Visa rules, living cost, required funds and document checklists — per country.</p>
+        </div>
+        <div class="divider-gold"></div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        @foreach (var c in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+                <a class="card-soft card-lift h-100 text-decoration-none p-4 d-flex flex-column country-card" asp-controller="Countries" asp-action="Details" asp-route-id="@c.Id">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="flag-badge">@c.FlagEmoji</span>
+                        <div>
+                            <h4 class="mb-0 text-navy">@c.Name</h4>
+                            <div class="country-meta">@c.Code · @c.Currency · @c.Universities.Count universities listed</div>
+                        </div>
+                    </div>
+                    <hr class="my-3 opacity-25" />
+                    <ul class="list-unstyled small mb-3 flex-fill">
+                        <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Living cost</span><strong>$@c.LivingCostPerYearUsd.ToString("N0")/yr</strong></li>
+                        <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Visa fee (one-time)</span><strong>$@c.VisaFeeUsd.ToString("N0")</strong></li>
+                        <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Required funds (visa)</span><strong>$@c.RequiredFundsUsd.ToString("N0")</strong></li>
+                        <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Minimum language</span><strong>IELTS @c.MinLanguageScore.ToString("0.0")</strong></li>
+                    </ul>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge-soft badge-soft-blue">@c.Documents.Count visa documents</span>
+                        <span class="fw-semibold text-navy">View guide →</span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+    <p class="input-hint mt-4">All figures in USD for comparison. “Required funds” = amount you typically must show to the visa officer (tuition + living, first year). Always confirm with the official embassy/high commission.</p>
+</div>

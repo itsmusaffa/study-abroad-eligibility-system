@@ -1,0 +1,129 @@
+@model ApplicationTracker
+@{
+    ViewData["Title"] = "Track — " + Model.Requirement?.University?.Name;
+    var r = Model.Requirement!;
+    var uni = r.University!;
+    var country = uni.Country!;
+    var dl = Model.EffectiveDeadline;
+    var daysLeft = dl.HasValue ? (dl.Value.Date - DateTime.Today).Days : (int?)null;
+    string chipClass = daysLeft == null ? "badge-soft-slate" : daysLeft < 0 ? "badge-soft-red" : daysLeft <= 30 ? "badge-soft-amber" : "badge-soft-green";
+    string chipText = daysLeft == null ? "No deadline set" : daysLeft < 0 ? $"Overdue by {-daysLeft} day(s)" : daysLeft == 0 ? "Due today!" : $"{daysLeft} day(s) left";
+    var orderedDocs = Model.Documents.OrderBy(d => d.IsDone).ThenBy(d => d.Name).ToList();
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="small"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Tracker</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@uni.Name</li>
+    </ol></nav>
+
+    <div class="card-soft p-4 d-flex flex-wrap gap-3 align-items-center" style="background:linear-gradient(120deg,var(--navy-900),var(--navy-700)); border:none">
+        <span style="font-size:3rem">@country.FlagEmoji</span>
+        <div class="flex-fill">
+            <h1 class="text-white display-serif mb-1" style="font-size:1.5rem">@uni.Name — @r.Program?.Name</h1>
+            <div style="color:#cdd8e2" class="small">@uni.City, @country.Name · @r.Intake</div>
+        </div>
+        <span class="badge-soft @Model.Status.BadgeClass() fs-6">@Model.Status.Label()</span>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-5">
+            <!-- Status pipeline -->
+            <div class="card-soft p-4">
+                <h5 class="fw-bold text-navy">Status pipeline</h5>
+                <div class="d-flex flex-wrap gap-1 small mb-3">
+                    @foreach (ApplicationStatus s in Enum.GetValues<ApplicationStatus>())
+                    {
+                        <span class="badge-soft @(s == Model.Status ? "badge-soft-gold" : "badge-soft-slate")">@s.Label()</span>
+                    }
+                </div>
+                <form asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-2">
+                        <label class="form-label" for="status">Current stage</label>
+                        <select class="form-select" id="status" name="status">
+                            @foreach (ApplicationStatus s in Enum.GetValues<ApplicationStatus>())
+                            {
+                                <option value="@s" selected="@(s == Model.Status)">@s.Label()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="deadlineOverride">Deadline (override)</label>
+                        <input type="date" class="form-control" id="deadlineOverride" name="deadlineOverride" value="@(Model.DeadlineOverride?.ToString("yyyy-MM-dd"))" />
+                        <div class="input-hint">Leave empty to use the official deadline: @(Model.Requirement?.ApplicationDeadline?.ToString("dd MMM yyyy") ?? "not set").</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="notes">Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="e.g. SOP sent to professor X; interview scheduled…">@Model.Notes</textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="badge-soft @chipClass">@chipText</span>
+                        <button type="submit" class="btn btn-navy">Save changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick facts -->
+            <div class="card-soft p-4 mt-3">
+                <h6 class="fw-bold text-navy text-uppercase small" style="letter-spacing:.1em">Application snapshot</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Tuition/yr</span><strong>$@r.TuitionPerYearUsd.ToString("N0")</strong></li>
+                    <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Min CGPA / IELTS</span><strong>@r.MinCgpa.ToString("0.00") / @r.MinIelts.ToString("0.0")</strong></li>
+                    <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Visa fee (@country.Name)</span><strong>$@country.VisaFeeUsd.ToString("N0")</strong></li>
+                    <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted-2">Proof of funds</span><strong>$@country.RequiredFundsUsd.ToString("N0")</strong></li>
+                    <li class="d-flex justify-content-between py-1"><span class="text-muted-2">Tracking since</span><strong>@Model.CreatedAt.ToString("dd MMM yyyy")</strong></li>
+                </ul>
+                <a class="btn btn-outline-secondary btn-sm w-100 mt-2" asp-controller="Cost" asp-action="Index" asp-route-requirementId="@r.Id">Open cost estimate →</a>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <!-- Document checklist -->
+            <div class="card-soft p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5 class="fw-bold text-navy mb-0">Document checklist</h5>
+                    <span class="fw-bold @(Model.ProgressPercent == 100 ? "text-success" : "text-navy")">@Model.DocsDone / @Model.DocsTotal done — @Model.ProgressPercent%</span>
+                </div>
+                <div class="progress-track mt-2"><div class="progress-fill @(Model.ProgressPercent == 100 ? "gold" : "")" style="width:@Model.ProgressPercent%"></div></div>
+
+                <div class="mt-3 flex-fill">
+                    @foreach (var doc in orderedDocs)
+                    {
+                        <div class="checklist-item @(doc.IsDone ? "done" : "")">
+                            <form asp-action="ToggleDocument" method="post" class="d-flex align-items-start gap-2 flex-fill">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="documentId" value="@doc.Id" />
+                                <input type="checkbox" id="doc-@doc.Id" onchange="this.form.submit()" checked="@doc.IsDone" aria-label="Mark done" />
+                                <label for="doc-@doc.Id" class="small mb-0" style="cursor:pointer">@doc.Name</label>
+                            </form>
+                            <form asp-action="RemoveDocument" method="post" onsubmit="return confirm('Remove this document?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="documentId" value="@doc.Id" />
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Remove">✕</button>
+                            </form>
+                        </div>
+                    }
+                    @if (!Model.Documents.Any())
+                    {
+                        <p class="text-muted-2 small">No documents yet — add the first one below.</p>
+                    }
+                </div>
+
+                <form asp-action="AddDocument" method="post" class="d-flex gap-2 mt-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="applicationId" value="@Model.Id" />
+                    <input type="text" name="name" class="form-control" placeholder="Add a custom document… e.g. GRE score report" maxlength="200" required />
+                    <button type="submit" class="btn btn-outline-secondary">Add</button>
+                </form>
+                <p class="input-hint mt-2 mb-0">Checklist combines @country.Name's visa documents with the common application set. Tick items as you gather them; the progress bar is saved.</p>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Remove" method="post" class="mt-3" onsubmit="return confirm('Delete this application and its whole checklist?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-sm btn-outline-danger">Remove this application</button>
+    </form>
+</div>
