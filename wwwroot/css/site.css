@@ -217,3 +217,11 @@ input[type="number"].form-control { padding-right: 2.2rem; }
 @media print {
   .topbar, .navbar-main, footer, .btn, .no-print { display: none !important; }
 }
+.navbar .rounded-circle,
+.avatar-circle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+}

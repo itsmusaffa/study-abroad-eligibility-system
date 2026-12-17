@@ -120,43 +120,53 @@
         @RenderBody()
     </main>
 
-    <footer class="footer-main">
+       <footer class="footer-main">
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
                     <h6>StudyAbroad</h6>
-                    <p class="mb-2">A rule-based guidance system for Bangladeshi students planning to pursue higher studies abroad — profile, eligibility, cost, shortlist and visa-document tracking in one place.</p>
-                    <p class="mb-0 small">Course project — CSE 4339 / 4340-D (Final Year Design Project)</p>
+                    <p class="mb-2">An intelligent higher education guidance platform helping students discover global universities, verify admission eligibility, estimate annual expenses, and track applications seamlessly.</p>
+                    <p class="mb-0 small">Empowering international education decisions with data-driven precision.</p>
                 </div>
                 <div class="col-md-2 col-6">
                     <h6>Explore</h6>
                     <ul class="list-unstyled mb-0">
-                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
+                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Destinations</a></li>
                         <li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
                         <li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
+                        <li><a asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS &amp; TOEFL Prep</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3 col-6">
-                    <h6>Students</h6>
+                    <h6>Student Tools</h6>
                     <ul class="list-unstyled mb-0">
                         <li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li>
+                        <li><a asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Profile Matcher</a></li>
                         <li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li>
                         <li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li>
-                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a></li>
                     </ul>
                 </div>
                 <div class="col-md-3">
-                    <h6>Project</h6>
-                    <p class="mb-1 small">Submitted by <strong class="text-white">Musaffa</strong> (ID: 24103069)<br />Supervised by Anamika Rani Nath<br />Department of Computer Science &amp; Engineering,<br />IUBAT — International University of Business Agriculture and Technology</p>
+                    <h6>Support &amp; Legal</h6>
+                    <ul class="list-unstyled mb-0 small">
+                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">Account Settings</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Terms of Service</a></li>
+                        <li class="mt-2">support@studyabroad.com</li>
+                    </ul>
                 </div>
             </div>
             <hr class="border-secondary opacity-25 my-3" />
             <div class="d-flex justify-content-between flex-wrap gap-2 small">
-                <span>&copy; @DateTime.Now.Year StudyAbroad — sample dataset for guidance only. Always verify with the official university &amp; embassy sources.</span>
-                <a asp-controller="Home" asp-action="Privacy">Privacy &amp; data note</a>
+                <span>&copy; @DateTime.Now.Year StudyAbroad Inc. All rights reserved.</span>
+                <div>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="me-3">Privacy &amp; Data Security</a>
+                    <a asp-area="" asp-controller="Countries" asp-action="Index">Global Directory</a>
+                </div>
             </div>
         </div>
     </footer>
+
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
