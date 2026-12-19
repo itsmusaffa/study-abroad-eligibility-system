@@ -142,6 +142,20 @@ public class TrackerController : Controller
         return RedirectToAction(nameof(Details), new { id = doc.ApplicationId });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> AddDocument(int applicationId)
+    {
+        var userId = _userManager.GetUserId(User)!;
+        var app = await _db.Applications
+            .Include(a => a.Requirement!).ThenInclude(r => r.University!).ThenInclude(u => u.Country)
+            .Include(a => a.Requirement!).ThenInclude(r => r.Program)
+            .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
+
+        if (app is null) return NotFound();
+
+        return View(app);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddDocument(int applicationId, string name)
@@ -152,7 +166,12 @@ public class TrackerController : Controller
 
         if (!string.IsNullOrWhiteSpace(name))
         {
-            _db.TrackerDocuments.Add(new TrackerDocument { ApplicationId = app.Id, Name = name.Trim() });
+            var document = new TrackerDocument
+            {
+                ApplicationId = app.Id,
+                Name = name.Trim()
+            };
+            _db.TrackerDocuments.Add(document);
             await _db.SaveChangesAsync();
             await _audit.LogAsync(
                 "Application.DocumentAdded",
@@ -160,7 +179,8 @@ public class TrackerController : Controller
                 entityType: "TrackerDocument",
                 entityId: app.Id.ToString(),
                 details: "Checklist document added");
-            TempData["Success"] = "Document added to the checklist.";
+            TempData["DocumentAdded"] = document.Name;
+            TempData["DocumentAddedId"] = document.Id;
         }
         return RedirectToAction(nameof(Details), new { id = applicationId });
     }

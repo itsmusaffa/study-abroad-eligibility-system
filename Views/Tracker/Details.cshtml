@@ -8,7 +8,39 @@
     var daysLeft = dl.HasValue ? (dl.Value.Date - DateTime.Today).Days : (int?)null;
     string chipClass = daysLeft == null ? "badge-soft-slate" : daysLeft < 0 ? "badge-soft-red" : daysLeft <= 30 ? "badge-soft-amber" : "badge-soft-green";
     string chipText = daysLeft == null ? "No deadline set" : daysLeft < 0 ? $"Overdue by {-daysLeft} day(s)" : daysLeft == 0 ? "Due today!" : $"{daysLeft} day(s) left";
-    var orderedDocs = Model.Documents.OrderBy(d => d.IsDone).ThenBy(d => d.Name).ToList();
+    var orderedDocs = Model.Documents.OrderBy(d => d.Id).ToList();
+    var addedDocumentName = TempData["DocumentAdded"] as string;
+    var addedDocumentId = TempData["DocumentAddedId"] as int?;
+    var nextStepController = "Universities";
+    var nextStepAction = "Index";
+    var nextStepLabel = "Explore universities";
+    var nextStepRoute = (int?)null;
+
+    switch (Model.Status)
+    {
+        case ApplicationStatus.Applied:
+        case ApplicationStatus.AwaitingDecision:
+            nextStepController = "Tracker";
+            nextStepAction = "Index";
+            nextStepLabel = "Review all applications";
+            break;
+        case ApplicationStatus.OfferReceived:
+            nextStepController = "Cost";
+            nextStepAction = "Index";
+            nextStepLabel = "Review cost & funding";
+            nextStepRoute = r.Id;
+            break;
+        case ApplicationStatus.VisaProcessing:
+            nextStepController = "Mentor";
+            nextStepAction = "Index";
+            nextStepLabel = "Find visa guidance";
+            break;
+        case ApplicationStatus.Completed:
+            nextStepController = "Tracker";
+            nextStepAction = "Index";
+            nextStepLabel = "Review your tracker";
+            break;
+    }
 }
 <div class="container py-4">
     <nav aria-label="breadcrumb" class="small"><ol class="breadcrumb">
@@ -83,9 +115,9 @@
             <div class="card-soft p-4 h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="fw-bold text-navy mb-0">Document checklist</h5>
-                    <span class="fw-bold @(Model.ProgressPercent == 100 ? "text-success" : "text-navy")">@Model.DocsDone / @Model.DocsTotal done — @Model.ProgressPercent%</span>
+                    <span class="checklist-progress-count fw-bold @(Model.ProgressPercent == 100 ? "text-success" : "text-navy")">@Model.DocsDone / @Model.DocsTotal done — @Model.ProgressPercent%</span>
                 </div>
-                <div class="progress-track mt-2"><div class="progress-fill @(Model.ProgressPercent == 100 ? "gold" : "")" style="width:@Model.ProgressPercent%"></div></div>
+                <div class="progress-track mt-2"><div class="checklist-progress-fill progress-fill @(Model.ProgressPercent == 100 ? "gold" : "")" style="width:@Model.ProgressPercent%"></div></div>
 
                 <div class="mt-3 flex-fill">
                     @foreach (var doc in orderedDocs)
@@ -94,7 +126,7 @@
                             <form asp-action="ToggleDocument" method="post" class="d-flex align-items-start gap-2 flex-fill">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="documentId" value="@doc.Id" />
-                                <input type="checkbox" id="doc-@doc.Id" onchange="this.form.submit()" checked="@doc.IsDone" aria-label="Mark done" />
+                                <input type="checkbox" id="doc-@doc.Id" class="checklist-toggle" checked="@doc.IsDone" aria-label="Mark done" />
                                 <label for="doc-@doc.Id" class="small mb-0" style="cursor:pointer">@doc.Name</label>
                             </form>
                             <form asp-action="RemoveDocument" method="post" onsubmit="return confirm('Remove this document?');">
@@ -110,13 +142,66 @@
                     }
                 </div>
 
-                <form asp-action="AddDocument" method="post" class="d-flex gap-2 mt-2">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="applicationId" value="@Model.Id" />
-                    <input type="text" name="name" class="form-control" placeholder="Add a custom document… e.g. GRE score report" maxlength="200" required />
-                    <button type="submit" class="btn btn-outline-secondary">Add</button>
-                </form>
+                <a asp-action="AddDocument" asp-route-applicationId="@Model.Id"
+                   class="btn btn-outline-secondary mt-2">
+                    + Add a custom document
+                </a>
+                @if (!string.IsNullOrWhiteSpace(addedDocumentName))
+                {
+                    <div class="alert alert-success py-2 px-3 mt-2 mb-0" role="status"
+                         data-added-document-id="@addedDocumentId">
+                        Added <strong>@addedDocumentName</strong> to the checklist.
+                    </div>
+                }
                 <p class="input-hint mt-2 mb-0">Checklist combines @country.Name's visa documents with the common application set. Tick items as you gather them; the progress bar is saved.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-soft p-4 mt-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <span class="eyebrow">Where to next?</span>
+                <h5 class="fw-bold text-navy mt-1 mb-1">Keep your application moving</h5>
+                <p class="text-muted-2 small mb-0">
+                    @switch (Model.Status)
+                    {
+                        case ApplicationStatus.Completed:
+                            <text>Your application is complete. Review your other tracked applications or begin a new university search.</text>
+                            break;
+                        case ApplicationStatus.VisaProcessing:
+                            <text>Keep your visa documents and deadlines visible while you monitor this application from the tracker.</text>
+                            break;
+                        case ApplicationStatus.OfferReceived:
+                            <text>Review your funding picture, then keep the visa and arrival requirements organised in your tracker.</text>
+                            break;
+                        case ApplicationStatus.Applied:
+                        case ApplicationStatus.AwaitingDecision:
+                            <text>Monitor this application alongside the rest of your tracker while you await an outcome.</text>
+                            break;
+                        default:
+                            <text>Return to your tracker for an overview, or review the estimated cost before your next action.</text>
+                            break;
+                    }
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (nextStepRoute.HasValue)
+                {
+                    <a asp-controller="@nextStepController"
+                       asp-action="@nextStepAction"
+                       asp-route-requirementId="@nextStepRoute"
+                       class="btn btn-navy btn-sm">Continue: @nextStepLabel</a>
+                }
+                else
+                {
+                    <a asp-controller="@nextStepController"
+                       asp-action="@nextStepAction"
+                       class="btn btn-navy btn-sm">Continue: @nextStepLabel</a>
+                }
+                <a asp-controller="Tracker" asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to all applications</a>
+                <a asp-controller="Universities" asp-action="Index" class="btn btn-outline-secondary btn-sm">Explore another university</a>
+                <a asp-controller="Mentor" asp-action="Index" class="btn btn-outline-secondary btn-sm">Find a mentor</a>
             </div>
         </div>
     </div>

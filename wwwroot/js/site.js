@@ -222,6 +222,73 @@
         });
     }
 
+    function initChecklist() {
+        var checkboxes = document.querySelectorAll('.checklist-toggle');
+        if (!checkboxes.length) return;
+
+        var counter = document.querySelector('.checklist-progress-count');
+        var progress = document.querySelector('.checklist-progress-fill');
+
+        function updateSummary() {
+            var total = checkboxes.length;
+            var done = 0;
+            checkboxes.forEach(function (checkbox) {
+                if (checkbox.checked) done++;
+                var item = checkbox.closest('.checklist-item');
+                if (item) item.classList.toggle('done', checkbox.checked);
+            });
+
+            var percent = total === 0 ? 0 : Math.round(done * 100 / total);
+            if (counter) {
+                counter.textContent = done + ' / ' + total + ' done — ' + percent + '%';
+                counter.classList.toggle('text-success', percent === 100);
+                counter.classList.toggle('text-navy', percent !== 100);
+            }
+            if (progress) {
+                progress.style.width = percent + '%';
+                progress.classList.toggle('gold', percent === 100);
+            }
+        }
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                var form = checkbox.closest('form');
+                if (!form) return;
+
+                var previous = !checkbox.checked;
+                updateSummary();
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function (response) {
+                    if (!response.ok) throw new Error('Checklist update failed.');
+                }).catch(function () {
+                    checkbox.checked = previous;
+                    updateSummary();
+                });
+            });
+        });
+
+        updateSummary();
+
+        var addedFeedback = document.querySelector('[data-added-document-id]');
+        if (addedFeedback) {
+            var documentId = addedFeedback.getAttribute('data-added-document-id');
+            var addedCheckbox = document.getElementById('doc-' + documentId);
+            var addedItem = addedCheckbox && addedCheckbox.closest('.checklist-item');
+            if (addedItem) {
+                addedItem.classList.add('document-added-highlight');
+                addedItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                window.setTimeout(function () {
+                    addedItem.classList.remove('document-added-highlight');
+                }, 1800);
+            }
+        }
+    }
+
     ready(function () {
         var body = document.body;
         requestAnimationFrame(function () { body.classList.add('loaded'); });
@@ -242,6 +309,7 @@
 
         initNavbar();
         initImages();
+        initChecklist();
         initAlerts();
     });
 })();

@@ -197,6 +197,13 @@ h1, h2, h3, h4, .display-serif {
 .checklist-item:last-child { border-bottom: none; }
 .checklist-item input { margin-top: .25rem; accent-color: var(--teal); width: 17px; height: 17px; }
 .checklist-item.done label { text-decoration: line-through; color: var(--muted); }
+.checklist-item.document-added-highlight {
+  animation: documentAddedHighlight 1.8s ease;
+}
+@keyframes documentAddedHighlight {
+  0% { background: rgba(232,168,56,.24); }
+  100% { background: transparent; }
+}
 .kbd-demo { background: var(--navy-100); border: 1px solid #cdd8e2; border-radius: 6px; padding: .1rem .45rem; font-family: Consolas, monospace; font-size: .82rem; }
 .page-header { padding: 1.6rem 0 .4rem; }
 .divider-gold { width: 70px; height: 4px; background: var(--gold); border-radius: 2px; }
@@ -371,7 +378,7 @@ input[type="number"].form-control { padding-right: 2.2rem; }
   box-shadow: 0 26px 60px rgba(11,29,44,.45);
   background: #000;
 }
-.video-frame .video-intro { border-radius: 0; display: block; }
+.video-frame .video-intro { border-radius: 18px !important; display: block; }
 
 /* ---------- Feature cards ---------- */
 .feat-card {
@@ -932,6 +939,10 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
 .motion-ready .cta-card:not(.is-visible) {
   opacity: 0;
 }
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
 .motion-ready .feature-card:not(.is-visible) {
   transform: translateY(24px);
 }
@@ -970,7 +981,10 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
 }
 
 /* Process timeline */
-.steps-row { position: relative; }
+.steps-row {
+  position: relative;
+  isolation: isolate;
+}
 .steps-row::before {
   content: "";
   position: absolute;
@@ -982,12 +996,20 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
   transform: scaleX(0);
   transform-origin: left;
   opacity: .75;
+  z-index: 0;
+}
+.steps-row > .col-md-4 {
+  position: relative;
+  z-index: 1;
 }
 .process-section.is-visible .steps-row::before {
   animation: timelineDraw .9s cubic-bezier(.22,1,.36,1) .12s forwards;
 }
 .process-card.is-visible {
   animation: revealUp .65s cubic-bezier(.22,1,.36,1) var(--motion-delay, 0s) both;
+}
+.process-card {
+  background: #102a43 !important;
 }
 .process-card.is-visible .process-card-number {
   animation: numberFlip .55s cubic-bezier(.22,1.35,.36,1) .25s both;
@@ -1042,6 +1064,7 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
 .video-card,
 .success-panel {
   width: 100%;
+  height: 100%;
   margin: 0;
 }
 .student-life-section {
@@ -1050,12 +1073,14 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
 .video-card {
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: 18px;
   clip-path: inset(0 0 100% 0);
 }
 .video-card video {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 18px;
   object-fit: cover;
 }
 .student-life-section.is-visible .video-card {
@@ -1070,7 +1095,7 @@ body.loaded .hero-trust .trust-item:nth-child(3) { animation-delay: .84s; }
   justify-content: center;
   padding: 2rem;
   border: 1px solid rgba(16,42,67,.08);
-  border-radius: 24px;
+  border-radius: 18px;
   background: #fff;
   box-shadow: 0 16px 40px rgba(16,42,67,.08);
 }

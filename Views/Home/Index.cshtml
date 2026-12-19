@@ -6,24 +6,24 @@
     var hasProfile = ViewBag.HasProfile is bool b && b;
 }
 
-<div class="scholarship-ticker" aria-label="Live scholarship alerts">
-    <div class="ticker-label"><span aria-hidden="true">✦</span> Live alerts</div>
+<div class="scholarship-ticker" aria-label="Live scholarship opportunities">
+    <div class="ticker-label"><span aria-hidden="true">✦</span> Live opportunities</div>
     <div class="ticker-window">
         <div class="ticker-track">
             <div class="ticker-set">
-                <a asp-controller="Eligibility" asp-action="Index">🎓 Chevening UK Fully Funded Scholarship 2027 Open — Apply Now</a>
+                <a asp-controller="Eligibility" asp-action="Index">🎓 Chevening UK Fully Funded Scholarship 2027 — Applications now open</a>
                 <span aria-hidden="true">|</span>
-                <a asp-controller="Universities" asp-action="Index">🍁 Vanier Canada Graduate Scholarships — Explore Programs</a>
+                <a asp-controller="Universities" asp-action="Index">🍁 Vanier Canada Graduate Scholarships — Explore eligible programmes</a>
                 <span aria-hidden="true">|</span>
-                <a asp-controller="Eligibility" asp-action="Index">🇩🇪 DAAD Germany Stipend — Check Eligibility</a>
+                <a asp-controller="Eligibility" asp-action="Index">🇩🇪 DAAD Germany Scholarship — Review your eligibility</a>
                 <span aria-hidden="true">|</span>
             </div>
             <div class="ticker-set" aria-hidden="true">
-                <a asp-controller="Eligibility" asp-action="Index" tabindex="-1">🎓 Chevening UK Fully Funded Scholarship 2027 Open — Apply Now</a>
+                <a asp-controller="Eligibility" asp-action="Index" tabindex="-1">🎓 Chevening UK Fully Funded Scholarship 2027 — Applications now open</a>
                 <span>|</span>
-                <a asp-controller="Universities" asp-action="Index" tabindex="-1">🍁 Vanier Canada Graduate Scholarships — Explore Programs</a>
+                <a asp-controller="Universities" asp-action="Index" tabindex="-1">🍁 Vanier Canada Graduate Scholarships — Explore eligible programmes</a>
                 <span>|</span>
-                <a asp-controller="Eligibility" asp-action="Index" tabindex="-1">🇩🇪 DAAD Germany Stipend — Check Eligibility</a>
+                <a asp-controller="Eligibility" asp-action="Index" tabindex="-1">🇩🇪 DAAD Germany Scholarship — Review your eligibility</a>
                 <span>|</span>
             </div>
         </div>
@@ -42,39 +42,39 @@
             <div class="col-lg-9 col-xl-8">
                 <span class="hero-pill hero-eyebrow">
                     <span class="pill-dot"></span>
-                    No credit card required &nbsp;»
+                    No card required &nbsp;»
                 </span>
                 <h1 class="hero-title mt-3">
-                    <span class="hero-line-mask"><span class="hero-line">Turn guesswork into a</span></span>
-                    <span class="hero-line-mask"><span class="hero-line grad-text">data-backed plan</span></span>
+                    <span class="hero-line-mask"><span class="hero-line">Transform uncertainty into</span></span>
+                    <span class="hero-line-mask"><span class="hero-line grad-text">a clear, data-led plan</span></span>
                 </h1>
                 <p class="hero-lead mx-auto">
-                    Enter your CGPA, IELTS and budget — instantly see the universities you are
-                    <strong>actually eligible for</strong>, what it will cost, which documents you need,
-                    and a deadline tracker that keeps every application on time.
+                    Enter your CGPA, IELTS score and budget to discover the universities you are
+                    <strong>genuinely eligible for</strong>, understand the full cost, prepare the required documents,
+                    and manage every application deadline in one considered workspace.
                 </p>
                 @if (isAuth)
                 {
                     <div class="hero-cta hero-actions justify-content-center">
                         <a class="btn btn-navy btn-lg px-5 cta-primary" asp-controller="Eligibility" asp-action="Index">
-                            Check my eligibility
+                            Review my eligibility
                             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg>
                         </a>
-                        <a class="btn btn-ghost btn-lg px-4" asp-controller="Universities" asp-action="Index">Explore universities</a>
+                        <a class="btn btn-ghost btn-lg px-4" asp-controller="Universities" asp-action="Index">Explore programmes</a>
                     </div>
                 }
                 else
                 {
                     <form class="hero-form hero-actions mx-auto" asp-controller="Account" asp-action="Register" method="get">
-                        <input type="email" name="email" placeholder="Enter your email" aria-label="Email" />
-                        <button type="submit" class="btn btn-navy">Start free</button>
+                        <input type="email" name="email" placeholder="Enter your email address" aria-label="Email address" />
+                        <button type="submit" class="btn btn-navy">Begin for free</button>
                     </form>
-                    <div class="hero-form-note">Free forever for IUBAT students — eligibility, cost &amp; tracker.</div>
+                    <div class="hero-form-note">Complimentary for IUBAT students — eligibility, cost planning and application tracking.</div>
                 }
                 <div class="hero-trust justify-content-center mt-4">
-                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M8 1l2.1 4.2 4.6.7-3.3 3.2.8 4.6L8 16l-4.2-2.3.8-4.6L1.3 5.9l4.6-.7z" transform="scale(.9) translate(.8 .8)"/></svg> 8 destination countries</span>
-                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> Rule-based eligibility checks</span>
-                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> No credit card, ever</span>
+                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M8 1l2.1 4.2 4.6.7-3.3 3.2.8 4.6L8 16l-4.2-2.3.8-4.6L1.3 5.9l4.6-.7z" transform="scale(.9) translate(.8 .8)"/></svg> Eight study destinations</span>
+                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> Evidence-led eligibility assessment</span>
+                    <span class="trust-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="#f0a500"><path d="M13.3 2.7a1 1 0 0 0-1.4 0L6.4 8.2 4.1 5.9a1 1 0 1 0-1.4 1.4l3 3a1 1 0 0 0 1.4 0l6.2-6.2a1 1 0 0 0 0-1.4z"/></svg> No card required</span>
                 </div>
             </div>
         </div>
@@ -98,7 +98,7 @@
                         </span>
                         <div>
                             <div class="fc-title">$18,400<span class="fc-unit">/yr</span></div>
-                            <div class="fc-sub">Tuition + living est.</div>
+                            <div class="fc-sub">Tuition and living estimate</div>
                         </div>
                     </div>
                     <div class="float-card float-card-3">
@@ -107,7 +107,7 @@
                         </span>
                         <div>
                             <div class="fc-title">12 / 14 docs</div>
-                            <div class="fc-sub">Visa checklist</div>
+                            <div class="fc-sub">Visa document checklist</div>
                         </div>
                     </div>
                 </div>
@@ -126,7 +126,7 @@
                     <div class="stat-v2"><div class="stat-num" data-count="@ViewBag.UniversityCount">0</div><div class="stat-lbl">Universities</div></div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="stat-v2"><div class="stat-num" data-count="@ViewBag.ProgramCount">0</div><div class="stat-lbl">Programs</div></div>
+                    <div class="stat-v2"><div class="stat-num" data-count="@ViewBag.ProgramCount">0</div><div class="stat-lbl">Programme options</div></div>
                 </div>
                 <div class="col-6 col-md-3">
                     <div class="stat-v2"><div class="stat-num" data-count="@ViewBag.RequirementCount">0</div><div class="stat-lbl">Requirements tracked</div></div>
@@ -142,8 +142,8 @@
         @if (!hasProfile)
         {
             <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm">
-                <div><strong>Your profile is incomplete.</strong> Add your CGPA &amp; language score to unlock the eligibility checker.</div>
-                <a asp-controller="Profile" asp-action="Index" class="btn btn-navy btn-sm">Complete profile</a>
+                <div><strong>Your profile is incomplete.</strong> Add your CGPA and language score to unlock the eligibility assessment.</div>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-navy btn-sm">Complete my profile</a>
             </div>
         }
         @if (upcoming.Any())
@@ -151,14 +151,14 @@
             <div class="card-soft p-3 mb-2 d-flex align-items-center gap-3 flex-wrap">
                 <svg width="26" height="26" viewBox="0 0 16 16" fill="#d18a00"><path d="M8 1a6.5 6.5 0 0 0-6.5 6.5V11l-1 2.5a.5.5 0 0 0 .6.65h3.2a3.5 3.5 0 0 0 6.4 0h3.2a.5.5 0 0 0 .6-.65L13.5 11V7.5A6.5 6.5 0 0 0 8 1z" transform="scale(.92) translate(.6 .6)" opacity=".9"/></svg>
                 <div class="flex-fill">
-                    <strong class="text-navy">Your upcoming deadlines:</strong>
+                    <strong class="text-navy">Upcoming application deadlines:</strong>
                     @foreach (var app in upcoming)
                     {
                         var dl = app.EffectiveDeadline;
-                        <span class="badge-soft badge-soft-amber ms-1">@app.Requirement?.University?.Name — @(dl?.ToString("dd MMM yyyy") ?? "no deadline")</span>
+                        <span class="badge-soft badge-soft-amber ms-1">@app.Requirement?.University?.Name — @(dl?.ToString("dd MMM yyyy") ?? "No deadline scheduled")</span>
                     }
                 </div>
-                <a asp-controller="Tracker" asp-action="Index" class="btn btn-outline-secondary btn-sm">Open tracker</a>
+                <a asp-controller="Tracker" asp-action="Index" class="btn btn-outline-secondary btn-sm">View application tracker</a>
             </div>
         }
     </div>
@@ -167,33 +167,34 @@
 <!-- ============ VIDEO SECTION ============ -->
 <section class="container py-5 reveal student-life-section">
     <div class="text-center mb-5">
-        <span class="eyebrow">Watch our intro</span>
-        <h2 class="section-title mt-2 mb-0 justify-content-center"><span class="tick"></span>See how StudyAbroad works<span class="tick"></span></h2>
+        <span class="eyebrow">A guided introduction</span>
+        <h2 class="section-title mt-2 mb-0 justify-content-center"><span class="tick"></span>Discover how StudyAbroad works<span class="tick"></span></h2>
     </div>
     <div class="student-life-grid">
         <div class="video-frame video-card">
-                <video class="video-intro" autoplay muted loop controls playsinline preload="metadata" poster="~/images/hero-study-abroad.png">
-                    <source src="~/videos/intro.mp4" type="video/mp4" />
+                <video class="video-intro" autoplay muted loop playsinline preload="metadata"
+                       poster="@Url.Content("~/images/hero-study-abroad.png")">
+                    <source src="~/videos/study-abroad.mp4" type="video/mp4" />
                     Your browser does not support the video tag.
                 </video>
         </div>
         <div class="success-panel">
             <span class="success-kicker">Student success highlights</span>
-            <h3>A clearer path from application to arrival.</h3>
-            <p>Keep every deadline, document and university decision organized with one data-backed workflow.</p>
+            <h3>A clearer route from application to arrival.</h3>
+            <p>Keep every deadline, document and university decision organised within one data-led workflow.</p>
             <div class="success-stats">
-                <div><strong data-count="8">0</strong><span>Destinations</span></div>
-                <div><strong data-count="1">0</strong><span>Clear plan</span></div>
-                <div><strong data-count="24/7">24/7</strong><span>Visibility</span></div>
+                <div><strong data-count="8">0</strong><span>Study destinations</span></div>
+                <div><strong data-count="1">0</strong><span>Coordinated plan</span></div>
+                <div><strong data-count="24/7">24/7</strong><span>Application visibility</span></div>
             </div>
             <ul class="success-list">
-                <li><span>✓</span> Personalized eligibility gaps</li>
-                <li><span>✓</span> Real annual cost estimates</li>
-                <li><span>✓</span> Deadline and document tracking</li>
+                <li><span>✓</span> Personalised eligibility insights</li>
+                <li><span>✓</span> Realistic annual cost estimates</li>
+                <li><span>✓</span> Deadline and document management</li>
             </ul>
             <div class="success-actions">
-                <a asp-controller="Eligibility" asp-action="Index" class="btn btn-navy">Quick eligibility check</a>
-                <a asp-controller="Universities" asp-action="Index" class="btn btn-outline-secondary">Explore universities</a>
+                <a asp-controller="Eligibility" asp-action="Index" class="btn btn-navy">Check my eligibility</a>
+                <a asp-controller="Universities" asp-action="Index" class="btn btn-outline-secondary">Explore programmes</a>
             </div>
         </div>
     </div>
@@ -203,25 +204,25 @@
 <section class="section-alt feature-section py-5">
     <div class="container">
         <div class="text-center mb-5 reveal">
-            <span class="eyebrow">Everything in one place</span>
-            <h2 class="section-title justify-content-center mt-2"><span class="tick"></span>What the system does<span class="tick"></span></h2>
-            <p class="text-muted-2 mb-0">From first shortlist to visa interview — a single workflow.</p>
+            <span class="eyebrow">Everything, thoughtfully organised</span>
+            <h2 class="section-title justify-content-center mt-2"><span class="tick"></span>A complete application pathway<span class="tick"></span></h2>
+            <p class="text-muted-2 mb-0">From the first shortlist to the visa interview, every stage remains connected.</p>
         </div>
         <div class="row g-4">
             @{
                 var features = new (string Title, string Desc, string Svg, string Tag)[]
                 {
-                    ("Academic profile", "Store your CGPA (IUBAT 4.00 scale), IELTS/TOEFL, budget, preferred program and intake in one secure profile.",
-                     "<path d='M8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5'/>", "STEP 01"),
-                    ("Eligibility checker", "Rule-based comparison against every requirement in the database — Eligible, Borderline, or Not Eligible with the exact gap.",
-                     "<path d='M2 8.5l4 4L14 4.5'/>", "CORE"),
-                    ("Cost estimator", "Yearly and full-program cost: tuition + living + visa fee, with an approximate BDT figure and your budget check.",
-                     "<circle cx='8' cy='8' r='6.2'/><path d='M8 4.8v6.4M6 6.4h3a1.4 1.4 0 0 1 0 2.8H6.6'/>", "BUDGET"),
-                    ("Shortlist & compare", "Save universities and compare up to 4 side by side — cost, CGPA, IELTS, deadline, ranking, scholarships.",
+                    ("Academic profile", "Keep your CGPA on the IUBAT 4.00 scale, English-language score, budget, preferred programme and intake together in one secure profile.",
+                     "<path d='M8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5'/>", "PROFILE"),
+                    ("Eligibility assessment", "Compare your academic profile against every stored requirement and receive a clear Eligible, Borderline or Not Eligible outcome with the precise gap.",
+                     "<path d='M2 8.5l4 4L14 4.5'/>", "ASSESS"),
+                    ("Cost planning", "Estimate annual and full-programme costs, including tuition, living expenses, visa fees and an approximate BDT equivalent.",
+                     "<circle cx='8' cy='8' r='6.2'/><path d='M8 4.8v6.4M6 6.4h3a1.4 1.4 0 0 1 0 2.8H6.6'/>", "COST"),
+                    ("Shortlist & comparison", "Save universities and compare up to four options side by side, including cost, CGPA, IELTS, deadlines, rankings and scholarships.",
                      "<path d='M3 3h10M3 8h10M3 13h6'/>", "COMPARE"),
-                    ("Country & visa guide", "Visa requirements, required funds, language score, living cost and a country-specific document checklist.",
-                     "<circle cx='8' cy='8' r='6.5'/><path d='M1.5 8h13M8 1.5a11 11 0 0 1 0 13M8 1.5a11 11 0 0 0 0 13'/>", "VISA"),
-                    ("Application tracker", "Document checklist per application, status pipeline (Planning → Visa), deadlines and progress tracking.",
+                    ("Country & visa guidance", "Review visa requirements, evidence of funds, language thresholds, living costs and a destination-specific document checklist.",
+                     "<circle cx='8' cy='8' r='6.5'/><path d='M1.5 8h13M8 1.5a11 11 0 0 1 0 13M8 1.5a11 11 0 0 0 0 13'/>", "GUIDE"),
+                    ("Application management", "Manage document checklists, monitor each application stage from planning to visa, and keep every deadline visible.",
                      "<rect x='2' y='2.5' width='12' height='11' rx='2'/><path d='M5 6h6M5 9.5h6M5 12.8h3'/>", "TRACK"),
                 };
             }
@@ -251,16 +252,16 @@
 <section class="steps-section process-section py-5">
     <div class="container">
         <div class="text-center mb-5 reveal">
-            <span class="eyebrow" style="color:#ffd97a">How it works</span>
-            <h2 class="section-title justify-content-center mt-2" style="color:#fff"><span class="tick"></span><span style="color:#fff">Three steps to your admit</span><span class="tick"></span></h2>
+            <span class="eyebrow" style="color:#ffd97a">The process</span>
+            <h2 class="section-title justify-content-center mt-2" style="color:#fff"><span class="tick"></span><span style="color:#fff">Three steps towards your offer</span><span class="tick"></span></h2>
         </div>
         <div class="row g-4 text-center steps-row">
             @{
                 var steps = new (string N, string T, string D)[]
                 {
-                    ("1", "Build your profile", "Register, then enter your CGPA, English test score and yearly budget once."),
-                    ("2", "See where you match", "Instantly get Eligible / Borderline / Not Eligible verdicts with the gaps to fix."),
-                    ("3", "Track every document", "Shortlist, compare costs, then track each application's checklist and deadline."),
+                    ("1", "Create your profile", "Register and enter your CGPA, English-language score and annual budget once."),
+                    ("2", "Review your matches", "Receive clear eligibility outcomes and understand precisely what needs improvement."),
+                    ("3", "Manage every document", "Shortlist programmes, compare costs and monitor each application checklist and deadline."),
                 };
             }
             @foreach (var s in steps)
@@ -282,9 +283,9 @@
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4 reveal">
         <div>
             <span class="eyebrow">Destinations</span>
-            <h2 class="section-title mt-1 mb-0"><span class="tick"></span>Popular study destinations</h2>
+            <h2 class="section-title mt-1 mb-0"><span class="tick"></span>Explore leading study destinations</h2>
         </div>
-        <a asp-controller="Countries" asp-action="Index" class="btn btn-navy btn-sm">View all countries →</a>
+        <a asp-controller="Countries" asp-action="Index" class="btn btn-navy btn-sm">View all destinations →</a>
     </div>
     <div class="row g-3">
         @foreach (var c in featuredCountries)
@@ -294,7 +295,7 @@
                     <span class="country-badge">Popular</span>
                     <div class="flag-badge">@c.FlagEmoji</div>
                     <div class="country-name">@c.Name</div>
-                    <div class="country-meta">From $@c.LivingCostPerYearUsd.ToString("N0")/yr living</div>
+                    <div class="country-meta">Living costs from $@c.LivingCostPerYearUsd.ToString("N0") per year</div>
                     <span class="country-go country-card-link">
                         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg>
                     </span>
@@ -309,8 +310,8 @@
     <div class="cta-banner cta-card reveal">
         <div class="cta-glow" aria-hidden="true"></div>
         <div class="cta-content">
-            <h3 class="cta-title">Ready to find out where you stand?</h3>
-            <p class="cta-sub">Two minutes to enter your profile — zero to get your first eligibility report.</p>
+            <h3 class="cta-title">Ready to discover where you stand?</h3>
+            <p class="cta-sub">Create your profile in two minutes and receive your first eligibility report.</p>
             <div class="d-flex justify-content-center gap-2 flex-wrap">
                 @if (isAuth)
                 {
@@ -318,11 +319,11 @@
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-gold btn-lg px-4">Create my free account</a>
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-lg px-4">I already have an account</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-gold btn-lg px-4">Create a free account</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-ghost btn-lg px-4">Sign in to my account</a>
                 }
             </div>
-            <p class="small cta-demo mb-0">Demo login — student: <span class="kbd-demo">demo@iubat.edu</span> / <span class="kbd-demo">Student@123</span> &nbsp;·&nbsp; admin: <span class="kbd-demo">admin@iubat.edu</span> / <span class="kbd-demo">Admin@123</span></p>
+            <p class="small cta-demo mb-0">Demo accounts — Student: <span class="kbd-demo">demo@iubat.edu</span> / <span class="kbd-demo">Student@123</span> &nbsp;·&nbsp; Administrator: <span class="kbd-demo">admin@iubat.edu</span> / <span class="kbd-demo">Admin@123</span></p>
         </div>
     </div>
 </section>

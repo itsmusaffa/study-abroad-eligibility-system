@@ -24,7 +24,7 @@ builder.Services.AddRateLimiter(options =>
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 20,
+                PermitLimit = 120,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
@@ -164,7 +164,7 @@ app.Use(async (context, next) =>
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://stackpath.bootstrapcdn.com; " +
                 "font-src 'self' https://fonts.gstatic.com data:; " +
                 "img-src 'self' data: https:; " +
-                "media-src 'self' https://cdn.coverr.co blob:; " +
+                "media-src 'self' https://cdn.coverr.co https://videos.pexels.com blob:; " +
                 "connect-src 'self'; " +
                 "frame-ancestors 'none';");
         return Task.CompletedTask;
