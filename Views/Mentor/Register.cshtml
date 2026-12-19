@@ -1,112 +1,83 @@
-﻿@model StudyAbroad.Models.ViewModels.MentorRegisterViewModel
+@model StudyAbroad.Models.ViewModels.MentorRegisterViewModel
 @{
     ViewData["Title"] = "Mentor Registration";
 }
-
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-header bg-navy text-white">
-                    <h4 class="mb-0"><i class="bi bi-person-badge"></i> Mentor Registration</h4>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-brand" aria-hidden="true">SA</div>
+        <span class="eyebrow">Become a mentor</span>
+        <h2>Mentor registration</h2>
+        <p class="auth-lead">Create your mentor profile — students will find you, book sessions and rate your guidance.</p>
+        @if (!string.IsNullOrEmpty(ViewData["Error"] as string))
+        {
+            <div class="alert alert-danger">@ViewData["Error"]</div>
+        }
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">Full Name</label>
+                <input asp-for="FullName" class="form-control" required />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email Address</label>
+                <input asp-for="Email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+                <div class="form-text">A 6-digit OTP will be sent to this email for verification.</div>
+            </div>
+            <div class="row g-2">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <input asp-for="Password" class="form-control" required minlength="6" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
                 </div>
-                <div class="card-body">
-                    @if (!string.IsNullOrEmpty(ViewData["Error"] as string))
-                    {
-                        <div class="alert alert-danger">@ViewData["Error"]</div>
-                    }
-
-                    <form method="post">
-                        @Html.AntiForgeryToken()
-
-                        <div class="mb-3">
-                            <label class="form-label">Full Name</label>
-                            <input asp-for="FullName" class="form-control" required>
-                            <span asp-validation-for="FullName" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Email Address</label>
-                            <input asp-for="Email" class="form-control" required>
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                            <div class="form-text">A 6-digit OTP will be sent to this email for verification.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input asp-for="Password" class="form-control" required minlength="6">
-                            <span asp-validation-for="Password" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Confirm Password</label>
-                            <input asp-for="ConfirmPassword" class="form-control" required minlength="6">
-                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Phone (optional)</label>
-                            <input asp-for="Phone" class="form-control">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">WhatsApp Number (optional)</label>
-                            <input asp-for="WhatsApp" class="form-control" placeholder="+8801XXXXXXXXX">
-                            <div class="form-text">Students can contact you via WhatsApp.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Messenger / Facebook (optional)</label>
-                            <input asp-for="Messenger" class="form-control" placeholder="https://www.facebook.com/yourprofile">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Country</label>
-                            <input asp-for="Country" class="form-control" placeholder="Bangladesh">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">City</label>
-                            <input asp-for="City" class="form-control" placeholder="Dhaka">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Expertise</label>
-                            <input asp-for="Expertise" class="form-control" placeholder="SOP Review, IELTS Prep, University Selection">
-                            <div class="form-text">Comma-separated topics you can mentor on.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Bio / About You</label>
-                            <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Hourly Rate (USD)</label>
-                            <input asp-for="HourlyRate" type="number" class="form-control" min="0" max="10000" step="0.01" value="20">
-                        </div>
-
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-gold w-100">Register &amp; Send OTP</button>
-                        </div>
-                    </form>
-
-                    <div class="mt-3 text-center">
-                        <p class="mb-0">Already have an account? <a asp-action="Login">Login here</a></p>
-                    </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" class="form-control" required minlength="6" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                 </div>
             </div>
-        </div>
+            <div class="row g-2">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                    <input asp-for="Phone" class="form-control" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="WhatsApp" class="form-label">WhatsApp (optional)</label>
+                    <input asp-for="WhatsApp" class="form-control" placeholder="+8801XXXXXXXXX" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Messenger" class="form-label">Messenger / Facebook (optional)</label>
+                <input asp-for="Messenger" class="form-control" placeholder="https://www.facebook.com/yourprofile" />
+                <div class="form-text">Students can contact you via WhatsApp or Messenger.</div>
+            </div>
+            <div class="row g-2">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Country" class="form-label">Country</label>
+                    <input asp-for="Country" class="form-control" placeholder="Bangladesh" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="City" class="form-label">City</label>
+                    <input asp-for="City" class="form-control" placeholder="Dhaka" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Expertise" class="form-label">Expertise</label>
+                <input asp-for="Expertise" class="form-control" placeholder="SOP Review, IELTS Prep, University Selection" />
+                <div class="form-text">Comma-separated topics you can mentor on.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Bio" class="form-label">Bio / About You</label>
+                <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HourlyRate" class="form-label">Hourly Rate (USD)</label>
+                <input asp-for="HourlyRate" type="number" class="form-control" min="0" max="10000" step="0.01" />
+                <span asp-validation-for="HourlyRate" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-gold btn-lg w-100">Register &amp; Send OTP</button>
+        </form>
+        <p class="auth-alt text-center mt-4 mb-0">Already have an account? <a asp-action="Login">Login here</a></p>
     </div>
 </div>
-
-<style>
-    .bg-navy { background-color: #1a2a44; }
-    .btn-gold { background-color: #d4af37; color: #000; border: none; font-weight: 600; }
-    .btn-gold:hover { background-color: #b8962b; color: #000; }
-</style>
-
-<footer class="text-center py-4 text-muted small">
-    © 2026 StudyAbroad System — Mentor Portal
-</footer>
-

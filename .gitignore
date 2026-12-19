@@ -5,3 +5,5 @@ studyabroad.db
 .vs/
 .idea/
 wwwroot/sent-emails/
+*.db-shm
+*.db-wal
