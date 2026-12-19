@@ -123,7 +123,7 @@ public class LocalFileEmailService : IEmailService
             """;
 
         // ব্যাকআপ হিসেবে লোকাল ফোল্ডারেও সেভ থাকবে
-        var dir = Path.Combine(_env.WebRootPath, "sent-emails");
+        var dir = Path.Combine(_env.ContentRootPath, "App_Data", "sent-emails");
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, $"{Guid.NewGuid():N}_{purpose}.html");
         await File.WriteAllTextAsync(path, html);

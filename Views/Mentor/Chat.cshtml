@@ -26,7 +26,7 @@
                         @foreach (var msg in ViewBag.Messages as List<StudyAbroad.Models.MentorMessage> ?? new List<StudyAbroad.Models.MentorMessage>())
                         {
                             var isMine = msg.SenderEmail == senderEmail;
-                            <div class="d-flex @(isMine ? "justify-content-end" : "justify-content-start") mb-3">
+                            <div class="d-flex @(isMine ? "justify-content-end" : "justify-content-start") mb-3" data-id="@msg.Id">
                                 <div class="@(isMine ? "bg-gold text-dark" : "bg-white border") p-2 rounded-3 shadow-sm"
                                      style="max-width: 75%; word-wrap: break-word;">
                                     <div class="d-flex justify-content-between align-items-start mb-1">
@@ -42,9 +42,9 @@
                     <!-- Input Area -->
                     <div class="card-footer border-top p-3 bg-white">
                         <form id="chatForm" class="input-group">
-                            <input type="hidden" name="senderEmail" value="@senderEmail">
-                            <input type="hidden" name="senderName" value="@senderName">
-                            <input type="text" name="messageText" class="form-control" placeholder="Type a message..." required autocomplete="off">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="mentorId" value="@mentorId">
+                            <input type="text" name="messageText" class="form-control" placeholder="Type a message..." maxlength="2000" required autocomplete="off">
                             <button class="btn btn-gold" type="submit"><i class="bi bi-send"></i></button>
                         </form>
                         <div class="mt-2 text-center">
@@ -64,40 +64,79 @@
     .btn-gold:hover { background-color: #b8962b; color: #000; }
 </style>
 
-<script>
+<script nonce="@Context.Items["CspNonce"]">
     // Auto-scroll to bottom
     const chatWindow = document.getElementById('chatWindow');
     if (chatWindow) {
         chatWindow.scrollTop = chatWindow.scrollHeight;
     }
 
+    const myEmail = @Json.Serialize(senderEmail);
+    const chatForm = document.getElementById('chatForm');
+
+    chatForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = chatForm.elements.messageText;
+        const message = input.value.trim();
+        if (!message) return;
+
+        const response = await fetch('/Mentor/SendMessage', {
+            method: 'POST',
+            body: new FormData(chatForm)
+        });
+
+        if (!response.ok) {
+            input.setCustomValidity('Your message could not be sent. Please try again.');
+            input.reportValidity();
+            return;
+        }
+
+        input.setCustomValidity('');
+        input.value = '';
+        await pollMessages();
+    });
+
     // Poll for new messages every 5 seconds
     async function pollMessages() {
         try {
             const res = await fetch('/Mentor/GetMessages?mentorId=@mentorId');
             const msgs = await res.json();
-            const lastId = document.querySelector('#chatWindow div:last-child')?.dataset?.id ?? 0;
+            const messageElements = document.querySelectorAll('#chatWindow [data-id]');
+            const lastId = messageElements.length
+                ? Number(messageElements[messageElements.length - 1].dataset.id)
+                : 0;
 
             const newMsgs = msgs.filter(m => m.id > lastId);
             if (newMsgs.length > 0) {
                 const container = document.getElementById('chatWindow');
-                const isMentor = @(isMentor ? "true" : "false");
-                const myEmail = "@senderEmail";
-
                 newMsgs.forEach(m => {
                     const isMine = m.senderEmail === myEmail;
                     const div = document.createElement('div');
                     div.className = 'd-flex ' + (isMine ? 'justify-content-end' : 'justify-content-start') + ' mb-3';
                     div.dataset.id = m.id;
-                    div.innerHTML = `
-                        <div class="${isMine ? 'bg-gold text-dark' : 'bg-white border'} p-2 rounded-3 shadow-sm" style="max-width: 75%; word-wrap: break-word;">
-                            <div class="d-flex justify-content-between align-items-start mb-1">
-                                <small class="fw-bold">${m.senderName}</small>
-                                <small class="text-muted">${m.sentAt}</small>
-                            </div>
-                            <div class="small">${m.message}</div>
-                        </div>
-                    `;
+                    const bubble = document.createElement('div');
+                    bubble.className = (isMine ? 'bg-gold text-dark' : 'bg-white border') + ' p-2 rounded-3 shadow-sm';
+                    bubble.style.maxWidth = '75%';
+                    bubble.style.wordWrap = 'break-word';
+
+                    const header = document.createElement('div');
+                    header.className = 'd-flex justify-content-between align-items-start mb-1';
+
+                    const name = document.createElement('small');
+                    name.className = 'fw-bold';
+                    name.textContent = m.senderName;
+
+                    const time = document.createElement('small');
+                    time.className = 'text-muted';
+                    time.textContent = m.sentAt;
+
+                    const message = document.createElement('div');
+                    message.className = 'small';
+                    message.textContent = m.message;
+
+                    header.append(name, time);
+                    bubble.append(header, message);
+                    div.appendChild(bubble);
                     container.appendChild(div);
                 });
                 container.scrollTop = container.scrollHeight;

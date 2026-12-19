@@ -1,22 +1,32 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using StudyAbroad.Data;
 using StudyAbroad.Models;
+using StudyAbroad.Models.ViewModels;
 using StudyAbroad.Services;
 
 namespace StudyAbroad.Controllers;
 
+[EnableRateLimiting("controller-ip")]
 public class MentorController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly IOtpService _otp;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public MentorController(ApplicationDbContext db, IOtpService otp)
+    public MentorController(
+        ApplicationDbContext db,
+        IOtpService otp,
+        UserManager<ApplicationUser> userManager)
     {
         _db = db;
         _otp = otp;
+        _userManager = userManager;
     }
 
     // ---------- Helpers ----------
@@ -41,41 +51,41 @@ public class MentorController : Controller
 
     // ================= REGISTRATION =================
     [HttpGet]
-    public IActionResult Register() => View();
+    public IActionResult Register() => View(new MentorRegisterViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(string fullName, string email, string password,
-        string confirmPassword, string? phone, string? whatsapp, string? messenger,
-        string? bio, string? expertise, string? country, string? city, decimal hourlyRate)
+    public async Task<IActionResult> Register(MentorRegisterViewModel model)
     {
-        if (password != confirmPassword)
+        if (!ModelState.IsValid)
         {
-            ModelState.AddModelError("", "Passwords do not match.");
-            return View();
+            SetAudit("Mentor.Register.Failed", "Failure", details: "Invalid input");
+            return View(model);
         }
 
+        var email = model.Email.Trim();
         if (await _db.Mentors.AnyAsync(m => m.Email == email))
         {
+            SetAudit("Mentor.Register.Failed", "Failure", details: "Email already registered");
             ModelState.AddModelError("", "Email already registered.");
-            return View();
+            return View(model);
         }
 
         // Generate OTP and send email
         var otp = await _otp.GenerateOtpAsync(email, OtpPurpose.MentorRegister);
 
         // Temporarily store in session until OTP verified
-        HttpContext.Session.SetString("PendingMentor_FullName", fullName);
+        HttpContext.Session.SetString("PendingMentor_FullName", model.FullName.Trim());
         HttpContext.Session.SetString("PendingMentor_Email", email);
-        HttpContext.Session.SetString("PendingMentor_PasswordHash", HashPassword(password));
-        HttpContext.Session.SetString("PendingMentor_Phone", phone ?? "");
-        HttpContext.Session.SetString("PendingMentor_WhatsApp", whatsapp ?? "");
-        HttpContext.Session.SetString("PendingMentor_Messenger", messenger ?? "");
-        HttpContext.Session.SetString("PendingMentor_Bio", bio ?? "");
-        HttpContext.Session.SetString("PendingMentor_Expertise", expertise ?? "");
-        HttpContext.Session.SetString("PendingMentor_Country", country ?? "");
-        HttpContext.Session.SetString("PendingMentor_City", city ?? "");
-        HttpContext.Session.SetDecimal("PendingMentor_HourlyRate", hourlyRate);
+        HttpContext.Session.SetString("PendingMentor_PasswordHash", HashPassword(model.Password));
+        HttpContext.Session.SetString("PendingMentor_Phone", model.Phone ?? "");
+        HttpContext.Session.SetString("PendingMentor_WhatsApp", model.WhatsApp ?? "");
+        HttpContext.Session.SetString("PendingMentor_Messenger", model.Messenger ?? "");
+        HttpContext.Session.SetString("PendingMentor_Bio", model.Bio ?? "");
+        HttpContext.Session.SetString("PendingMentor_Expertise", model.Expertise ?? "");
+        HttpContext.Session.SetString("PendingMentor_Country", model.Country ?? "");
+        HttpContext.Session.SetString("PendingMentor_City", model.City ?? "");
+        HttpContext.Session.SetDecimal("PendingMentor_HourlyRate", model.HourlyRate);
 
         TempData["Info"] = $"A 6-digit verification code has been sent to {email}. Please verify to complete registration.";
         return RedirectToAction("VerifyOtp", new { email });
@@ -121,6 +131,11 @@ public class MentorController : Controller
 
         _db.Mentors.Add(mentor);
         await _db.SaveChangesAsync();
+        SetAudit(
+            "Mentor.Register.Success",
+            "Success",
+            mentor.Id.ToString(),
+            "Mentor account created");
 
         // Clear pending session
         HttpContext.Session.Remove("PendingMentor_FullName");
@@ -146,28 +161,38 @@ public class MentorController : Controller
 
     // ================= LOGIN =================
     [HttpGet]
-    public IActionResult Login() => View();
+    public IActionResult Login() => View(new MentorLoginViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string email, string password)
+    public async Task<IActionResult> Login(MentorLoginViewModel model)
     {
-        var mentor = await _db.Mentors.FirstOrDefaultAsync(m => m.Email == email);
-        if (mentor is null || !VerifyPassword(password, mentor.PasswordHash))
+        if (!ModelState.IsValid)
         {
+            SetAudit("Mentor.Login.Failed", "Failure", details: "Invalid input");
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+        var mentor = await _db.Mentors.FirstOrDefaultAsync(m => m.Email == email);
+        if (mentor is null || !VerifyPassword(model.Password, mentor.PasswordHash))
+        {
+            SetAudit("Mentor.Login.Failed", "Failure", details: "Invalid credentials");
             ModelState.AddModelError("", "Invalid email or password.");
-            return View();
+            return View(model);
         }
 
         if (!mentor.EmailConfirmed)
         {
+            SetAudit("Mentor.Login.Failed", "Failure", mentor.Id.ToString(), "Email not confirmed");
             ModelState.AddModelError("", "Please verify your email first.");
-            return View();
+            return View(model);
         }
 
         HttpContext.Session.SetInt32("MentorId", mentor.Id);
         HttpContext.Session.SetString("MentorEmail", mentor.Email);
         HttpContext.Session.SetString("MentorName", mentor.FullName);
+        SetAudit("Mentor.Login.Success", "Success", mentor.Id.ToString(), "Mentor login");
 
         TempData["Success"] = "Welcome back, " + mentor.FullName + "!";
         return RedirectToAction("Profile");
@@ -306,9 +331,10 @@ public class MentorController : Controller
         ViewBag.RatingCount = mentor.Ratings.Count;
 
         // Check if current student already booked
-        var studentEmail = HttpContext.Session.GetString("StudentEmail");
-        ViewBag.AlreadyBooked = studentEmail is not null &&
-            await _db.MentorBookings.AnyAsync(b => b.MentorId == id && b.StudentEmail == studentEmail);
+        var studentEmail = User.Identity?.Name;
+        ViewBag.AlreadyBooked = !string.IsNullOrWhiteSpace(studentEmail)
+            && await _db.MentorBookings.AnyAsync(b =>
+                b.MentorId == id && b.StudentEmail == studentEmail);
 
         return View(mentor);
     }
@@ -316,8 +342,21 @@ public class MentorController : Controller
     // ================= BOOK / APPLY =================
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(int mentorId, string studentName, string studentEmail, string? message)
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> Book(int mentorId, MentorBookViewModel model)
     {
+        if (!ModelState.IsValid)
+        {
+            SetAudit("Mentor.Book.Failed", "Failure", details: "Invalid input");
+            TempData["Error"] = "Please check your booking details.";
+            return RedirectToAction("Details", new { id = mentorId });
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        var studentEmail = user?.Email ?? User.Identity?.Name;
+        if (user is null || string.IsNullOrWhiteSpace(studentEmail))
+            return Forbid();
+
         var mentor = await _db.Mentors.FindAsync(mentorId);
         if (mentor is null || !mentor.IsAvailable)
         {
@@ -336,19 +375,20 @@ public class MentorController : Controller
         var booking = new MentorBooking
         {
             MentorId = mentorId,
-            StudentName = studentName,
+            StudentName = user.FullName,
             StudentEmail = studentEmail,
-            Message = message,
+            Message = model.Message?.Trim(),
             Status = BookingStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
 
         _db.MentorBookings.Add(booking);
         await _db.SaveChangesAsync();
-
-        // Store student info in session for viewing bookings later
-        HttpContext.Session.SetString("StudentEmail", studentEmail);
-        HttpContext.Session.SetString("StudentName", studentName);
+        SetAudit(
+            "Mentor.Book.Success",
+            "Success",
+            user.Id,
+            $"Mentor={mentorId}");
 
         TempData["Success"] = "Application sent to " + mentor.FullName + "!";
         return RedirectToAction("MyBookings");
@@ -357,18 +397,28 @@ public class MentorController : Controller
     // ================= RATE =================
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Rate(int mentorId, int rating, string? comment)
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> Rate(int mentorId, MentorRateViewModel model)
     {
-        // Students rate mentors — use StudentEmail from session if set
-        var studentEmail = HttpContext.Session.GetString("StudentEmail") ?? "guest";
+        if (!ModelState.IsValid)
+        {
+            SetAudit("Mentor.Rating.Failed", "Failure", details: "Invalid rating");
+            TempData["Error"] = "Rating must be between 1 and 5.";
+            return RedirectToAction("Details", new { id = mentorId });
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        var studentEmail = user?.Email ?? User.Identity?.Name;
+        if (user is null || string.IsNullOrWhiteSpace(studentEmail))
+            return Forbid();
 
         var existing = await _db.MentorRatings.FirstOrDefaultAsync(r =>
             r.MentorId == mentorId && r.StudentEmail == studentEmail);
 
         if (existing is not null)
         {
-            existing.Rating = rating;
-            existing.Comment = comment;
+            existing.Rating = model.Rating;
+            existing.Comment = model.Comment?.Trim();
             existing.CreatedAt = DateTime.UtcNow;
         }
         else
@@ -377,22 +427,28 @@ public class MentorController : Controller
             {
                 MentorId = mentorId,
                 StudentEmail = studentEmail,
-                Rating = rating,
-                Comment = comment,
+                Rating = model.Rating,
+                Comment = model.Comment?.Trim(),
                 CreatedAt = DateTime.UtcNow
             });
         }
 
         await _db.SaveChangesAsync();
+        SetAudit(
+            "Mentor.Rating.Success",
+            "Success",
+            user.Id,
+            $"Mentor={mentorId};Rating={model.Rating}");
         TempData["Success"] = "Thank you for rating!";
         return RedirectToAction("Details", new { id = mentorId });
     }
 
     // ================= STUDENT BOOKINGS =================
     [HttpGet]
+    [Authorize(Roles = "Student")]
     public async Task<IActionResult> MyBookings()
     {
-        var studentEmail = HttpContext.Session.GetString("StudentEmail");
+        var studentEmail = User.Identity?.Name;
         if (string.IsNullOrEmpty(studentEmail))
         {
             TempData["Info"] = "Please login as student to view bookings.";
@@ -406,6 +462,19 @@ public class MentorController : Controller
             .ToListAsync();
 
         return View(bookings);
+    }
+
+    private void SetAudit(
+        string action,
+        string outcome,
+        string? actorUserId = null,
+        string? details = null)
+    {
+        HttpContext.Items["AuditAction"] = action;
+        HttpContext.Items["AuditOutcome"] = outcome;
+        HttpContext.Items["AuditActorUserId"] = actorUserId;
+        HttpContext.Items["AuditEntityType"] = "Mentor";
+        HttpContext.Items["AuditDetails"] = details;
     }
 
     // ================= MENTOR BOOKINGS =================
@@ -465,15 +534,17 @@ public class MentorController : Controller
         ViewBag.Mentor = mentor;
         ViewBag.MentorId = mentorId;
 
-        var senderEmail = HttpContext.Session.GetString("StudentEmail")
-                          ?? HttpContext.Session.GetString("MentorEmail")
-                          ?? "guest";
-        var senderName = HttpContext.Session.GetString("StudentName")
-                         ?? HttpContext.Session.GetString("MentorName")
-                         ?? "User";
+        var isFromMentor = MentorId is not null && MentorId == mentorId;
+        var student = await _userManager.GetUserAsync(User);
+        var senderEmail = isFromMentor
+            ? HttpContext.Session.GetString("MentorEmail") ?? "guest"
+            : student?.Email ?? User.Identity?.Name ?? "guest";
+        var senderName = isFromMentor
+            ? HttpContext.Session.GetString("MentorName") ?? "Mentor"
+            : student?.FullName ?? User.Identity?.Name ?? "User";
         ViewBag.SenderEmail = senderEmail;
         ViewBag.SenderName = senderName;
-        ViewBag.IsMentor = MentorId is not null && MentorId == mentorId;
+        ViewBag.IsMentor = isFromMentor;
 
         // Load recent messages
         var messages = await _db.MentorMessages
@@ -488,19 +559,29 @@ public class MentorController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SendMessage(int mentorId, string senderEmail, string senderName, string messageText)
+    public async Task<IActionResult> SendMessage(int mentorId, string messageText)
     {
         var mentor = await _db.Mentors.FindAsync(mentorId);
         if (mentor is null) return NotFound();
 
+        if (string.IsNullOrWhiteSpace(messageText) || messageText.Length > 2000)
+            return BadRequest("Message must be between 1 and 2,000 characters.");
+
         var isFromMentor = MentorId is not null && MentorId == mentorId;
+        var student = await _userManager.GetUserAsync(User);
+        var senderEmail = isFromMentor
+            ? HttpContext.Session.GetString("MentorEmail") ?? "guest"
+            : student?.Email ?? User.Identity?.Name ?? "guest";
+        var senderName = isFromMentor
+            ? HttpContext.Session.GetString("MentorName") ?? "Mentor"
+            : student?.FullName ?? User.Identity?.Name ?? "User";
 
         var msg = new MentorMessage
         {
             MentorId = mentorId,
             SenderEmail = senderEmail,
             SenderName = senderName,
-            MessageText = messageText,
+            MessageText = messageText.Trim(),
             IsFromMentor = isFromMentor,
             SentAt = DateTime.UtcNow,
             IsRead = false

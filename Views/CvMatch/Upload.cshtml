@@ -27,7 +27,7 @@
                     <div class="col-12">
                         <label asp-for="CvFile" class="form-label"></label>
                         <input asp-for="CvFile" type="file" class="form-control" accept=".pdf" />
-                        <div class="input-hint">PDF only. We store the file; matching uses the details below.</div>
+                        <div class="input-hint">PDF only. Maximum file size: 5 MB.</div>
                         <span asp-validation-for="CvFile" class="text-danger small"></span>
                     </div>
 

@@ -17,6 +17,7 @@ public static class DbSeeder
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.EnsureCreatedAsync();
+        await EnsureAuditLogTableAsync(db);
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         foreach (var role in new[] { "Admin", "Student" })
@@ -443,5 +444,60 @@ public static class DbSeeder
         R("Lund University", "MSc in Data Science", "Fall 2027", "2027-01-15", 20500, 3.25, 7.0, 100, 2, true);
         R("Uppsala University", "MSc in Computer Science", "Fall 2027", "2027-01-15", 15000, 2.75, 6.0, 60, 2, false);
         R("Uppsala University", "MSc in International Business", "Fall 2027", "2027-01-15", 14500, 2.5, 6.0, 60, 2, false);
+    }
+
+    private static async Task EnsureAuditLogTableAsync(ApplicationDbContext db)
+    {
+        if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TABLE IF NOT EXISTS "AuditLogs" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK_AuditLogs" PRIMARY KEY AUTOINCREMENT,
+                    "TimestampUtc" TEXT NOT NULL,
+                    "EventType" TEXT NOT NULL,
+                    "Outcome" TEXT NOT NULL,
+                    "ActorUserId" TEXT NULL,
+                    "ActorName" TEXT NULL,
+                    "IpAddress" TEXT NULL,
+                    "EntityType" TEXT NULL,
+                    "EntityId" TEXT NULL,
+                    "CorrelationId" TEXT NULL,
+                    "Details" TEXT NULL
+                );
+                CREATE INDEX IF NOT EXISTS "IX_AuditLogs_TimestampUtc" ON "AuditLogs" ("TimestampUtc");
+                CREATE INDEX IF NOT EXISTS "IX_AuditLogs_ActorUserId" ON "AuditLogs" ("ActorUserId");
+                CREATE INDEX IF NOT EXISTS "IX_AuditLogs_EventType" ON "AuditLogs" ("EventType");
+                CREATE INDEX IF NOT EXISTS "IX_AuditLogs_EntityType_EntityId" ON "AuditLogs" ("EntityType", "EntityId");
+                """);
+            return;
+        }
+
+        await db.Database.ExecuteSqlRawAsync("""
+            IF OBJECT_ID(N'[dbo].[AuditLogs]', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[AuditLogs] (
+                    [Id] int IDENTITY(1,1) NOT NULL,
+                    [TimestampUtc] datetime2 NOT NULL,
+                    [EventType] nvarchar(80) NOT NULL,
+                    [Outcome] nvarchar(20) NOT NULL,
+                    [ActorUserId] nvarchar(450) NULL,
+                    [ActorName] nvarchar(256) NULL,
+                    [IpAddress] nvarchar(64) NULL,
+                    [EntityType] nvarchar(80) NULL,
+                    [EntityId] nvarchar(80) NULL,
+                    [CorrelationId] nvarchar(64) NULL,
+                    [Details] nvarchar(2000) NULL,
+                    CONSTRAINT [PK_AuditLogs] PRIMARY KEY ([Id])
+                );
+            END;
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AuditLogs_TimestampUtc' AND object_id = OBJECT_ID('AuditLogs'))
+                CREATE INDEX [IX_AuditLogs_TimestampUtc] ON [dbo].[AuditLogs] ([TimestampUtc]);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AuditLogs_ActorUserId' AND object_id = OBJECT_ID('AuditLogs'))
+                CREATE INDEX [IX_AuditLogs_ActorUserId] ON [dbo].[AuditLogs] ([ActorUserId]);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AuditLogs_EventType' AND object_id = OBJECT_ID('AuditLogs'))
+                CREATE INDEX [IX_AuditLogs_EventType] ON [dbo].[AuditLogs] ([EventType]);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AuditLogs_EntityType_EntityId' AND object_id = OBJECT_ID('AuditLogs'))
+                CREATE INDEX [IX_AuditLogs_EntityType_EntityId] ON [dbo].[AuditLogs] ([EntityType], [EntityId]);
+            """);
     }
 }

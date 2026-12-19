@@ -8,15 +8,18 @@ public class RegisterViewModel
     [Display(Name = "Full name")]
     public string FullName { get; set; } = "";
 
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(256)]
     public string Email { get; set; } = "";
 
     [Required, StringLength(100, MinimumLength = 6)]
+    [RegularExpression(
+        @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,100}$",
+        ErrorMessage = "Password must contain uppercase, lowercase, number, and special character.")]
     [DataType(DataType.Password)]
     [Display(Name = "Password")]
     public string Password { get; set; } = "";
 
-    [Required, DataType(DataType.Password)]
+    [Required, StringLength(100, MinimumLength = 6), DataType(DataType.Password)]
     [Display(Name = "Confirm password")]
     [Compare("Password")]
     public string ConfirmPassword { get; set; } = "";
@@ -24,10 +27,13 @@ public class RegisterViewModel
 
 public class LoginViewModel
 {
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(256)]
     public string Email { get; set; } = "";
 
-    [Required, DataType(DataType.Password)]
+    [Required, StringLength(100, MinimumLength = 6), DataType(DataType.Password)]
+    [RegularExpression(
+        @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,100}$",
+        ErrorMessage = "Password must contain uppercase, lowercase, number, and special character.")]
     public string Password { get; set; } = "";
 
     [Display(Name = "Remember me")]
@@ -36,7 +42,7 @@ public class LoginViewModel
 
 public class VerifyOtpViewModel
 {
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(256)]
     public string Email { get; set; } = "";
 
     [Required, StringLength(6, MinimumLength = 6)]
@@ -52,7 +58,7 @@ public class VerifyOtpViewModel
 
 public class ForgotPasswordViewModel
 {
-    [Required, EmailAddress]
+    [Required, EmailAddress, StringLength(256)]
     [Display(Name = "Email address")]
     public string Email { get; set; } = "";
 }
@@ -68,11 +74,14 @@ public class ResetPasswordViewModel
     public string OtpCode { get; set; } = "";
 
     [Required, StringLength(100, MinimumLength = 6)]
+    [RegularExpression(
+        @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,100}$",
+        ErrorMessage = "Password must contain uppercase, lowercase, number, and special character.")]
     [DataType(DataType.Password)]
     [Display(Name = "New password")]
     public string NewPassword { get; set; } = "";
 
-    [Required, DataType(DataType.Password)]
+    [Required, StringLength(100, MinimumLength = 6), DataType(DataType.Password)]
     [Display(Name = "Confirm new password")]
     [Compare("NewPassword")]
     public string ConfirmPassword { get; set; } = "";

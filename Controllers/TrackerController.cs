@@ -13,11 +13,16 @@ public class TrackerController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuditLogService _audit;
 
-    public TrackerController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    public TrackerController(
+        ApplicationDbContext db,
+        UserManager<ApplicationUser> userManager,
+        IAuditLogService audit)
     {
         _db = db;
         _userManager = userManager;
+        _audit = audit;
     }
 
     public async Task<IActionResult> Index()
@@ -71,6 +76,12 @@ public class TrackerController : Controller
 
         _db.Applications.Add(app);
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(
+            "Application.Added",
+            "Success",
+            entityType: "ApplicationTracker",
+            entityId: app.Id.ToString(),
+            details: $"Requirement={requirementId}");
         TempData["Success"] = "Application added to your tracker. Work through the checklist!";
         return RedirectToAction(nameof(Details), new { id = app.Id });
     }
@@ -100,6 +111,12 @@ public class TrackerController : Controller
         app.Notes = notes;
         app.DeadlineOverride = deadlineOverride;
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(
+            "Application.StatusUpdated",
+            "Success",
+            entityType: "ApplicationTracker",
+            entityId: app.Id.ToString(),
+            details: $"Status={status}");
         TempData["Success"] = $"Status updated to {status.Label()}.";
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -116,6 +133,12 @@ public class TrackerController : Controller
 
         doc.IsDone = !doc.IsDone;
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(
+            "Application.DocumentToggled",
+            "Success",
+            entityType: "TrackerDocument",
+            entityId: doc.Id.ToString(),
+            details: $"Done={doc.IsDone}");
         return RedirectToAction(nameof(Details), new { id = doc.ApplicationId });
     }
 
@@ -131,6 +154,12 @@ public class TrackerController : Controller
         {
             _db.TrackerDocuments.Add(new TrackerDocument { ApplicationId = app.Id, Name = name.Trim() });
             await _db.SaveChangesAsync();
+            await _audit.LogAsync(
+                "Application.DocumentAdded",
+                "Success",
+                entityType: "TrackerDocument",
+                entityId: app.Id.ToString(),
+                details: "Checklist document added");
             TempData["Success"] = "Document added to the checklist.";
         }
         return RedirectToAction(nameof(Details), new { id = applicationId });
@@ -149,6 +178,12 @@ public class TrackerController : Controller
         var appId = doc.ApplicationId;
         _db.TrackerDocuments.Remove(doc);
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(
+            "Application.DocumentRemoved",
+            "Success",
+            entityType: "TrackerDocument",
+            entityId: doc.Id.ToString(),
+            details: $"Application={appId}");
         TempData["Success"] = "Document removed.";
         return RedirectToAction(nameof(Details), new { id = appId });
     }
@@ -163,6 +198,12 @@ public class TrackerController : Controller
         {
             _db.Applications.Remove(app);
             await _db.SaveChangesAsync();
+            await _audit.LogAsync(
+                "Application.Removed",
+                "Success",
+                entityType: "ApplicationTracker",
+                entityId: app.Id.ToString(),
+                details: "Application removed");
             TempData["Success"] = "Application removed from your tracker.";
         }
         return RedirectToAction(nameof(Index));

@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using StudyAbroad.Models;
 using StudyAbroad.Models.ViewModels;
 using StudyAbroad.Services;
 
 namespace StudyAbroad.Controllers;
 
+[EnableRateLimiting("controller-ip")]
 public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -48,15 +50,21 @@ public class AccountController : Controller
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         if (!_rateLimit.IsAllowed($"login:{ip}", 5, 60))
         {
+            SetAudit("Login.Failed", "Failure", details: "IP rate limit exceeded");
             ModelState.AddModelError(string.Empty, "Too many login attempts. Please try again after 1 minute.");
             return View(model);
         }
 
-        if (!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid)
+        {
+            SetAudit("Login.Failed", "Failure", details: "Invalid input");
+            return View(model);
+        }
 
         var user = await _userManager.FindByEmailAsync(model.Email.Trim());
         if (user == null)
         {
+            SetAudit("Login.Failed", "Failure", details: "Unknown account");
             ModelState.AddModelError(string.Empty, "Invalid login attempt. Please check your email and password.");
             return View(model);
         }
@@ -64,13 +72,15 @@ public class AccountController : Controller
         // Require email confirmation before allowing login
         if (!user.EmailConfirmed)
         {
+            SetAudit("Login.Failed", "Failure", user.Id, "Email address is unconfirmed");
             ModelState.AddModelError(string.Empty, "Please verify your email address before logging in. Check your inbox (or the sent-emails folder) for the verification code.");
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
+            SetAudit("Login.Success", "Success", user.Id, "Password login");
             _logger.LogInformation("User {Email} logged in.", user.Email);
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
@@ -79,6 +89,14 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
+        if (result.IsLockedOut)
+        {
+            SetAudit("Login.LockedOut", "Failure", user.Id, "Account locked after repeated failed attempts");
+            ModelState.AddModelError(string.Empty, "This account is temporarily locked. Please try again after 15 minutes.");
+            return View(model);
+        }
+
+        SetAudit("Login.Failed", "Failure", user.Id, "Invalid credentials");
         ModelState.AddModelError(string.Empty, "Invalid login attempt. Please check your email and password.");
         return View(model);
     }
@@ -97,15 +115,21 @@ public class AccountController : Controller
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         if (!_rateLimit.IsAllowed($"register:{ip}", 3, 60))
         {
+            SetAudit("Register.Failed", "Failure", details: "IP rate limit exceeded");
             ModelState.AddModelError(string.Empty, "Too many registration attempts. Please try again after 1 minute.");
             return View(model);
         }
 
-        if (!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid)
+        {
+            SetAudit("Register.Failed", "Failure", details: "Invalid input");
+            return View(model);
+        }
 
         var existing = await _userManager.FindByEmailAsync(model.Email.Trim());
         if (existing != null)
         {
+            SetAudit("Register.Failed", "Failure", details: "Email already exists");
             ModelState.AddModelError(string.Empty, "An account with this email already exists.");
             return View(model);
         }
@@ -121,18 +145,33 @@ public class AccountController : Controller
         var result = await _userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
+            SetAudit("Register.Failed", "Failure", details: "Identity creation failed");
             foreach (var error in result.Errors)
                 ModelState.AddModelError(string.Empty, error.Description);
             return View(model);
         }
 
         await _userManager.AddToRoleAsync(user, "Student");
+        SetAudit("Register.Success", "Success", user.Id, "Student account created");
 
         // Generate and send OTP for email verification
         await _otp.GenerateOtpAsync(user.Email!, OtpPurpose.Register);
 
         TempData["Info"] = "Account created. A verification code has been sent to your email. Please enter it below to activate your account.";
         return RedirectToAction("VerifyOtp", new { email = user.Email, purpose = "Register" });
+    }
+
+    private void SetAudit(
+        string action,
+        string outcome,
+        string? actorUserId = null,
+        string? details = null)
+    {
+        HttpContext.Items["AuditAction"] = action;
+        HttpContext.Items["AuditOutcome"] = outcome;
+        HttpContext.Items["AuditActorUserId"] = actorUserId;
+        HttpContext.Items["AuditEntityType"] = "User";
+        HttpContext.Items["AuditDetails"] = details;
     }
 
     // ---------- Verify OTP ----------

@@ -1,4 +1,5 @@
-﻿@{
+﻿@model StudyAbroad.Models.ViewModels.MentorRegisterViewModel
+@{
     ViewData["Title"] = "Mentor Registration";
 }
 
@@ -20,65 +21,69 @@
 
                         <div class="mb-3">
                             <label class="form-label">Full Name</label>
-                            <input type="text" name="fullName" class="form-control" required>
+                            <input asp-for="FullName" class="form-control" required>
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>
-                            <input type="email" name="email" class="form-control" required>
+                            <input asp-for="Email" class="form-control" required>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
                             <div class="form-text">A 6-digit OTP will be sent to this email for verification.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" required minlength="6">
+                            <input asp-for="Password" class="form-control" required minlength="6">
+                            <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Confirm Password</label>
-                            <input type="password" name="confirmPassword" class="form-control" required minlength="6">
+                            <input asp-for="ConfirmPassword" class="form-control" required minlength="6">
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Phone (optional)</label>
-                            <input type="tel" name="phone" class="form-control">
+                            <input asp-for="Phone" class="form-control">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">WhatsApp Number (optional)</label>
-                            <input type="text" name="whatsapp" class="form-control" placeholder="+8801XXXXXXXXX">
+                            <input asp-for="WhatsApp" class="form-control" placeholder="+8801XXXXXXXXX">
                             <div class="form-text">Students can contact you via WhatsApp.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Messenger / Facebook (optional)</label>
-                            <input type="text" name="messenger" class="form-control" placeholder="https://www.facebook.com/yourprofile">
+                            <input asp-for="Messenger" class="form-control" placeholder="https://www.facebook.com/yourprofile">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Country</label>
-                            <input type="text" name="country" class="form-control" placeholder="Bangladesh">
+                            <input asp-for="Country" class="form-control" placeholder="Bangladesh">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">City</label>
-                            <input type="text" name="city" class="form-control" placeholder="Dhaka">
+                            <input asp-for="City" class="form-control" placeholder="Dhaka">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Expertise</label>
-                            <input type="text" name="expertise" class="form-control" placeholder="SOP Review, IELTS Prep, University Selection">
+                            <input asp-for="Expertise" class="form-control" placeholder="SOP Review, IELTS Prep, University Selection">
                             <div class="form-text">Comma-separated topics you can mentor on.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Bio / About You</label>
-                            <textarea name="bio" class="form-control" rows="3"></textarea>
+                            <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Hourly Rate (USD)</label>
-                            <input type="number" name="hourlyRate" class="form-control" min="0" step="0.01" value="20">
+                            <input asp-for="HourlyRate" type="number" class="form-control" min="0" max="10000" step="0.01" value="20">
                         </div>
 
                         <div class="d-grid">

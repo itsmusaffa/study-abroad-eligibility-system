@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using StudyAbroad.Data;
 using StudyAbroad.Models;
 using StudyAbroad.Models.ViewModels;
+using StudyAbroad.Services;
 
 namespace StudyAbroad.Controllers;
 
@@ -13,11 +14,16 @@ public class ProfileController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAuditLogService _audit;
 
-    public ProfileController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    public ProfileController(
+        ApplicationDbContext db,
+        UserManager<ApplicationUser> userManager,
+        IAuditLogService audit)
     {
         _db = db;
         _userManager = userManager;
+        _audit = audit;
     }
 
     [HttpGet]
@@ -69,6 +75,7 @@ public class ProfileController : Controller
 
         var userId = _userManager.GetUserId(User)!;
         var profile = await _db.StudentProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
+        var isNewProfile = profile == null;
         if (profile == null)
         {
             profile = new StudentProfile { UserId = userId };
@@ -87,6 +94,14 @@ public class ProfileController : Controller
         profile.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
+        await _audit.LogAsync(
+            isNewProfile ? "Profile.Created" : "Profile.Updated",
+            "Success",
+            entityType: "StudentProfile",
+            entityId: profile.Id.ToString(),
+            details: isNewProfile ? "Student profile created" : "Student profile updated",
+            actorUserId: userId,
+            actorName: vm.FullName.Trim());
         TempData["Success"] = "Your profile has been saved. Eligibility results are now up to date.";
         return RedirectToAction("Index", "Eligibility");
     }

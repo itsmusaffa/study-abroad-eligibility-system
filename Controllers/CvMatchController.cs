@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using StudyAbroad.Data;
 using StudyAbroad.Models;
@@ -10,6 +11,7 @@ using StudyAbroad.Services;
 namespace StudyAbroad.Controllers;
 
 [Authorize]
+[EnableRateLimiting("controller-ip")]
 public class CvMatchController : Controller
 {
     private readonly ApplicationDbContext _db;
@@ -47,8 +49,17 @@ public class CvMatchController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 5 * 1024 * 1024)]
     public async Task<IActionResult> Upload(CvUploadViewModel vm)
     {
+        if (vm.CvFile is not null && !await IsAllowedUploadAsync(vm.CvFile))
+        {
+            ModelState.AddModelError(
+                nameof(vm.CvFile),
+                "Upload a PDF file no larger than 5 MB.");
+        }
+
         if (!ModelState.IsValid)
         {
             ViewBag.Countries = await _db.Countries.OrderBy(c => c.Name).Select(c => c.Name).ToListAsync();
@@ -62,20 +73,19 @@ public class CvMatchController : Controller
 
         var userId = _userManager.GetUserId(User)!;
 
-        // Save the uploaded file to wwwroot/uploads/cvs/
-        var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "cvs");
+        var uploadsDir = Path.Combine(_env.ContentRootPath, "App_Data", "uploads", "cvs");
         Directory.CreateDirectory(uploadsDir);
 
-        var safeFileName = $"{userId}_{DateTime.UtcNow:yyyyMMddHHmmss}_{Path.GetFileName(vm.CvFile!.FileName)}";
+        var extension = Path.GetExtension(vm.CvFile!.FileName).ToLowerInvariant();
+        var safeFileName = $"{Guid.NewGuid():N}{extension}";
         var storedPath = Path.Combine(uploadsDir, safeFileName);
 
-        using (var stream = new FileStream(storedPath, FileMode.Create))
+        using (var stream = new FileStream(storedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, true))
         {
             await vm.CvFile.CopyToAsync(stream);
         }
 
-        // Store relative path for the app (not absolute)
-        var relativePath = $"/uploads/cvs/{safeFileName}";
+        var relativePath = Path.Combine("uploads", "cvs", safeFileName).Replace('\\', '/');
 
         var record = new CvUpload
         {
@@ -112,6 +122,24 @@ public class CvMatchController : Controller
         return View(matches);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Download(int id)
+    {
+        var userId = _userManager.GetUserId(User)!;
+        var cv = await _db.CvUploads
+            .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId);
+
+        if (cv is null) return NotFound();
+
+        var fullPath = GetStoredCvFullPath(cv.StoredFilePath);
+        if (fullPath is null || !System.IO.File.Exists(fullPath))
+            return NotFound();
+
+        var extension = Path.GetExtension(cv.StoredFilePath);
+        var downloadName = $"cv-{cv.Id}{extension}";
+        return PhysicalFile(fullPath, "application/pdf", downloadName, enableRangeProcessing: true);
+    }
+
     // ---------- Delete (reset) ----------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -123,14 +151,11 @@ public class CvMatchController : Controller
 
         if (cv == null) return NotFound();
 
-        // Try to delete the physical file (ignore if missing)
-        try
+        var fullPath = GetStoredCvFullPath(cv.StoredFilePath);
+        if (fullPath is not null && System.IO.File.Exists(fullPath))
         {
-            var fullPath = Path.Combine(_env.WebRootPath, cv.StoredFilePath.TrimStart('/'));
-            if (System.IO.File.Exists(fullPath))
-                System.IO.File.Delete(fullPath);
+            System.IO.File.Delete(fullPath);
         }
-        catch { /* best effort */ }
 
         _db.CvUploads.Remove(cv);
         await _db.SaveChangesAsync();
@@ -138,6 +163,51 @@ public class CvMatchController : Controller
         TempData["Success"] = "CV removed.";
         return RedirectToAction("Upload");
     }
+
+    private async Task<bool> IsAllowedUploadAsync(IFormFile file)
+    {
+        const long maxSize = 5 * 1024 * 1024;
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var allowedExtensions = new[] { ".pdf" };
+
+        if (file.Length <= 0 || file.Length > maxSize || !allowedExtensions.Contains(extension))
+            return false;
+
+        var expectedContentType = "application/pdf";
+
+        if (!string.Equals(file.ContentType, expectedContentType, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var signature = new byte[8];
+        await using var stream = file.OpenReadStream();
+        var bytesRead = await stream.ReadAsync(signature.AsMemory(0, signature.Length));
+
+        return extension switch
+        {
+            ".pdf" => bytesRead >= 5
+                      && signature[0] == 0x25 && signature[1] == 0x50
+                      && signature[2] == 0x44 && signature[3] == 0x46
+                      && signature[4] == 0x2D,
+            _ => false
+        };
+    }
+
+    private string? GetStoredCvFullPath(string storedFilePath)
+    {
+        var root = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "App_Data", "uploads", "cvs"));
+        var fullPath = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "App_Data", storedFilePath));
+        var relative = Path.GetRelativePath(root, fullPath);
+
+        if (relative == ".." || relative.StartsWith($"..{Path.DirectorySeparatorChar}")
+            || relative.StartsWith($"..{Path.AltDirectorySeparatorChar}")
+            || Path.IsPathRooted(relative))
+        {
+            return null;
+        }
+
+        return fullPath;
+    }
+
 }
 
 public class CvUploadViewModel

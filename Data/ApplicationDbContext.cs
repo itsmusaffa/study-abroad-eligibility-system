@@ -24,6 +24,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<MentorBooking> MentorBookings => Set<MentorBooking>();
     public DbSet<MentorRating> MentorRatings => Set<MentorRating>();
     public DbSet<MentorMessage> MentorMessages => Set<MentorMessage>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -101,5 +102,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Country>().Property(c => c.VisaFeeUsd).HasPrecision(12, 2);
         builder.Entity<Requirement>().Property(r => r.TuitionPerYearUsd).HasPrecision(12, 2);
         builder.Entity<StudentProfile>().Property(p => p.AnnualBudgetUsd).HasPrecision(12, 2);
+
+        builder.Entity<AuditLog>()
+            .HasIndex(l => l.TimestampUtc);
+        builder.Entity<AuditLog>()
+            .HasIndex(l => l.ActorUserId);
+        builder.Entity<AuditLog>()
+            .HasIndex(l => l.EventType);
+        builder.Entity<AuditLog>()
+            .HasIndex(l => new { l.EntityType, l.EntityId });
     }
 }

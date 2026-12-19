@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @{
@@ -21,91 +21,73 @@
     <meta name="description" content="Free guidance system for Bangladeshi students planning to study abroad: eligibility checking, university matching, cost estimation, shortlisting and application tracking." />
     <title>@ViewData["Title"] - Study Abroad Guidance &amp; Eligibility System</title>
     <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <!-- Top info bar -->
-    <div class="topbar py-1" style="background-color: #07172b; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.78rem;">
-        <div class="container d-flex justify-content-between align-items-center text-light">
-            <div class="opacity-75">
-                🌍 Global Higher Education &amp; Visa Guidance Platform
-            </div>
-            <div class="text-warning fw-semibold">
-                ✨ Fall 2027 Admissions &amp; Scholarship Finder Open
-            </div>
+    <div class="topbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>Global higher education guidance</span>
+            <span class="topbar-highlight">Fall 2027 admissions &amp; scholarship finder</span>
         </div>
     </div>
 
-    <!-- Main navbar -->
-    <nav class="navbar navbar-expand-lg navbar-main sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-main sticky-top" aria-label="Main navigation">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 me-4" asp-controller="Home" asp-action="Index" asp-area="">
-                <div class="d-flex align-items-center justify-content-center rounded-3 shadow-sm"
-                     style="width: 38px; height: 38px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #07172b; font-weight: 900; font-size: 1.15rem; letter-spacing: -1px;">
-                    SA
-                </div>
-                <div class="d-flex flex-column lh-1">
-                    <span class="fw-bold text-white" style="font-size: 1.25rem; letter-spacing: -0.3px;">
-                        Study<span style="color: #fbbf24;">Abroad</span>
-                    </span>
-                    <span class="text-uppercase text-light opacity-50" style="font-size: 0.6rem; letter-spacing: 0.16em; margin-top: 2px;">
-                        Global Admissions
-                    </span>
-                </div>
+            <a class="navbar-brand brand-link" asp-controller="Home" asp-action="Index" asp-area="">
+                <span class="brand-mark" aria-hidden="true">SA</span>
+                <span class="brand-copy">
+                    <span class="brand-name">Study<span>Abroad</span></span>
+                    <span class="brand-subtitle">Global admissions</span>
+                </span>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd97a" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="mainNav">
-                           @{
-                var isMentorLoggedIn = Context.Session.GetInt32("MentorId") != null;
-            }
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                @if (isMentorLoggedIn)
-                {
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Profile">Mentor Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="MentorBookings">Session Requests</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
-                }
-                else
-                {
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
-                    <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
-                    @if (isStudent)
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    @if (isMentor)
                     {
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS Prep</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Match</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Shortlist" asp-action="Index">Shortlist</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Index">Find Mentor</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Profile">Mentor Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="MentorBookings">Session Requests</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
                     }
-                }
-            </ul>
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Countries" asp-action="Index">Countries</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
+                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
+                        @if (isStudent)
+                        {
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS Prep</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Match</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Shortlist" asp-action="Index">Shortlist</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Tracker" asp-action="Index">Tracker</a></li>
+                            <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Index">Find Mentor</a></li>
+                        }
+                    }
+                </ul>
 
-
-                <ul class="navbar-nav mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
                     @if (isAdmin)
                     {
                         <li class="nav-item">
-                            <a class="btn btn-gold btn-sm px-3" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:-2px"><path d="M2 13.5V8.75L8 3l6 5.75V13.5a.5.5 0 0 1-.5.5h-3.5a.5.5 0 0 1-.5-.5V10a1 1 0 0 0-2 0v3.5a.5.5 0 0 1-.5.5H2.5a.5.5 0 0 1-.5-.5z"/></svg>
-                                Admin Panel
-                            </a>
+                            <a class="btn btn-primary-soft btn-sm" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Panel</a>
                         </li>
                     }
                     @if (isMentor)
                     {
                         <li class="nav-item dropdown">
                             <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="rounded-circle d-inline-grid place-items-center" style="width:30px;height:30px;background:#d4af37;color:#241500;font-weight:700;font-size:.8rem">
-                                    @((mentorName ?? "M").Trim().Substring(0, 1).ToUpperInvariant())
-                                </span>
-                                <span class="d-none d-md-inline">@mentorName (Mentor)</span>
+                                <span class="avatar-circle">@((mentorName ?? "M").Trim().Substring(0, 1).ToUpperInvariant())</span>
+                                <span class="d-none d-md-inline">@mentorName <small class="text-muted">(Mentor)</small></span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><h6 class="dropdown-header">Mentor Portal</h6></li>
@@ -120,9 +102,7 @@
                     {
                         <li class="nav-item dropdown">
                             <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span class="rounded-circle d-inline-grid place-items-center" style="width:30px;height:30px;background:#f0a500;color:#241500;font-weight:700;font-size:.8rem">
-                                    @((userName ?? "U").Trim().Substring(0, 1).ToUpperInvariant())
-                                </span>
+                                <span class="avatar-circle">@((userName ?? "U").Trim().Substring(0, 1).ToUpperInvariant())</span>
                                 <span class="d-none d-md-inline">@userName</span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
@@ -132,20 +112,28 @@
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">My Profile</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                 }
-                                <li>
-                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                                        <button type="submit" class="dropdown-item text-danger">Log out</button>
-                                    </form>
-                                </li>
+                                <li><form asp-area="" asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="dropdown-item text-danger">Log out</button></form></li>
                             </ul>
                         </li>
                     }
                     else
                     {
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Account" asp-action="Login">Student Login</a></li>
-                        <li class="nav-item"><a class="nav-link nav-link-custom" asp-area="" asp-controller="Mentor" asp-action="Login">Mentor Login</a></li>
-                        <li class="nav-item"><a class="btn btn-outline-gold btn-sm px-3" asp-area="" asp-controller="Account" asp-action="Register">Student Register</a></li>
-                        <li class="nav-item"><a class="btn btn-outline-gold btn-sm px-3" asp-area="" asp-controller="Mentor" asp-action="Register">Mentor Register</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Login</a>
+                            <ul class="dropdown-menu dropdown-menu-end menu-card">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Login">Student Login</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Mentor" asp-action="Login">Mentor Login</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Login">Administrator Login</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="btn btn-primary-soft dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Register</a>
+                            <ul class="dropdown-menu dropdown-menu-end menu-card">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Register">Student Register</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Mentor" asp-action="Register">Mentor Register</a></li>
+                            </ul>
+                        </li>
                     }
                 </ul>
             </div>
@@ -153,13 +141,57 @@
     </nav>
 
     <main class="flex-fill">
-        <div class="container py-3">
+        <div class="container alert-container">
             <partial name="Partial/_Alerts" />
         </div>
         @RenderBody()
     </main>
 
-    <footer class="footer-main"><div class="container"><div class="row g-4"><div class="col-md-4"><h6>StudyAbroad</h6><p class="mb-2">An intelligent higher education guidance platform helping students discover global universities, verify admission eligibility, estimate annual expenses, and track applications seamlessly.</p><p class="mb-0 small">Empowering international education decisions with data-driven precision.</p></div><div class="col-md-2 col-6"><h6>Explore</h6><ul class="list-unstyled mb-0"><li><a asp-area="" asp-controller="Countries" asp-action="Index">Destinations</a></li><li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li><li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li><li><a asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS &amp; TOEFL Prep</a></li></ul></div><div class="col-md-3 col-6"><h6>Student Tools</h6><ul class="list-unstyled mb-0"><li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li><li><a asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Profile Matcher</a></li><li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li><li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li></ul></div><div class="col-md-3"><h6>Support &amp; Legal</h6><ul class="list-unstyled mb-0 small"><li><a asp-area="" asp-controller="Profile" asp-action="Index">Account Settings</a></li><li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li><li><a asp-area="" asp-controller="Home" asp-action="Privacy">Terms of Service</a></li><li class="mt-2">support@studyabroad.com</li></ul></div></div><hr class="border-secondary opacity-25 my-3" /><div class="d-flex justify-content-between flex-wrap gap-2 small"><span>&copy; @DateTime.Now.Year StudyAbroad Inc. All rights reserved.</span><div><a asp-area="" asp-controller="Home" asp-action="Privacy" class="me-3">Privacy &amp; Data Security</a><a asp-area="" asp-controller="Countries" asp-action="Index">Global Directory</a></div></div></div></footer>
+    <footer class="footer-main">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h6>StudyAbroad</h6>
+                    <p>Helping students discover global universities, verify admission eligibility, estimate annual expenses, and track applications with confidence.</p>
+                    <p class="footer-note">Data-driven decisions for international education.</p>
+                </div>
+                <div class="col-md-2 col-6">
+                    <h6>Explore</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-area="" asp-controller="Countries" asp-action="Index">Destinations</a></li>
+                        <li><a asp-area="" asp-controller="Universities" asp-action="Index">Universities</a></li>
+                        <li><a asp-area="" asp-controller="Cost" asp-action="Index">Cost Estimator</a></li>
+                        <li><a asp-area="" asp-controller="TestPrep" asp-action="Index">IELTS &amp; TOEFL Prep</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 col-6">
+                    <h6>Student Tools</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-area="" asp-controller="Eligibility" asp-action="Index">Eligibility Checker</a></li>
+                        <li><a asp-area="" asp-controller="CvMatch" asp-action="Upload">CV Profile Matcher</a></li>
+                        <li><a asp-area="" asp-controller="Shortlist" asp-action="Index">My Shortlist</a></li>
+                        <li><a asp-area="" asp-controller="Tracker" asp-action="Index">Application Tracker</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Support &amp; Legal</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-area="" asp-controller="Profile" asp-action="Index">Account Settings</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Terms of Service</a></li>
+                        <li class="footer-email">support@studyabroad.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.Now.Year StudyAbroad Inc. All rights reserved.</span>
+                <div>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy &amp; Data Security</a>
+                    <a asp-area="" asp-controller="Countries" asp-action="Index">Global Directory</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -167,5 +199,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-
-
