@@ -1,13 +1,16 @@
-@model StudyAbroad.Models.ViewModels.MentorLoginViewModel
 @{
     ViewData["Title"] = "Mentor Login";
 }
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-brand" aria-hidden="true">SA</div>
+        <div class="auth-brand" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M7 10.5V14c0 1.5 2.2 3 5 3s5-1.5 5-3v-3.5"/>
+            </svg>
+        </div>
         <span class="eyebrow">Mentor portal</span>
         <h2>Mentor login</h2>
-        <p class="auth-lead">Welcome back — manage your bookings, chat with students and update your profile.</p>
+        <p class="text-muted-2 small mb-4">Welcome back — manage your bookings, chat with students and update your profile.</p>
         @if (!string.IsNullOrEmpty(ViewData["Error"] as string))
         {
             <div class="alert alert-danger">@ViewData["Error"]</div>
@@ -15,16 +18,14 @@
         <form method="post">
             @Html.AntiForgeryToken()
             <div class="mb-3">
-                <label asp-for="Email" class="form-label">Email Address</label>
-                <input asp-for="Email" class="form-control" required autocomplete="username" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" required autocomplete="username" />
             </div>
             <div class="mb-3">
-                <label asp-for="Password" class="form-label">Password</label>
-                <input asp-for="Password" class="form-control" required autocomplete="current-password" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required autocomplete="current-password" />
             </div>
-            <button type="submit" class="btn btn-gold btn-lg w-100">Login as Mentor</button>
+            <button type="submit" class="btn btn-navy btn-lg w-100">Login as Mentor</button>
         </form>
         <p class="auth-alt text-center mt-4 mb-0">Don't have an account? <a asp-action="Register">Register as Mentor</a></p>
     </div>

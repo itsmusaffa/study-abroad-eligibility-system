@@ -4,10 +4,15 @@
 }
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-brand" aria-hidden="true">SA</div>
+        <div class="auth-brand" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" fill="#f7d774"/>
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            </svg>
+        </div>
         <span class="eyebrow">Welcome back</span>
         <h2>Log in to your account</h2>
-        <p class="auth-lead">Pick up right where you left off — your profile, shortlist and tracker are waiting.</p>
+        <p class="text-muted-2 small mb-4">Pick up right where you left off — your profile, shortlist and tracker are waiting.</p>
         <form asp-action="Login" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
@@ -26,12 +31,12 @@
                     <input asp-for="RememberMe" class="form-check-input" />
                     <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
                 </div>
-                <a asp-controller="Account" asp-action="ForgotPassword" class="auth-link small fw-bold">Forgot password?</a>
+                <a asp-controller="Account" asp-action="ForgotPassword" class="small fw-bold" style="text-decoration:none;color:#d18a00">Forgot password?</a>
             </div>
-            <button type="submit" class="btn btn-gold btn-lg w-100">Log in</button>
+            <button type="submit" class="btn btn-navy btn-lg w-100">Log in</button>
         </form>
         <p class="auth-alt text-center mt-4 mb-2">New here? <a asp-controller="Account" asp-action="Register">Create an account</a></p>
-        <div class="auth-demo">
+        <div class="alert alert-warning auth-demo mt-3 mb-0 py-2 px-3">
             <strong>Demo accounts</strong><br />
             Student: <span class="kbd-demo">demo@iubat.edu</span> / <span class="kbd-demo">Student@123</span><br />
             Admin: <span class="kbd-demo">admin@iubat.edu</span> / <span class="kbd-demo">Admin@123</span>

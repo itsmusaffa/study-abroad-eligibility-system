@@ -8,10 +8,15 @@
 }
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-brand" aria-hidden="true">SA</div>
+        <div class="auth-brand" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" fill="#f7d774"/>
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+            </svg>
+        </div>
         <span class="eyebrow">@(isRegister ? "Account verification" : "Password reset")</span>
         <h2>@pageTitle</h2>
-        <p class="auth-lead">@pageSub</p>
+        <p class="text-muted-2 small mb-4">@pageSub</p>
         <form asp-action="VerifyOtp" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
             <input type="hidden" asp-for="Email" />
@@ -25,16 +30,16 @@
                 <label asp-for="OtpCode" class="form-label"></label>
                 <input asp-for="OtpCode" class="form-control text-center fs-4" placeholder="000000" inputmode="numeric" maxlength="6" style="letter-spacing:.4em;font-weight:700" />
                 <span asp-validation-for="OtpCode" class="text-danger small"></span>
-                <div class="input-hint">Please check your email inbox (or spam folder) for the 6-digit verification code.</div>
+                <div class="input-hint">Check your inbox — or the <code>/wwwroot/sent-emails/</code> folder — for the code.</div>
             </div>
-            <button type="submit" class="btn btn-gold btn-lg w-100">Verify &amp; continue</button>
+            <button type="submit" class="btn btn-navy btn-lg w-100">Verify &amp; continue</button>
         </form>
         <div class="text-center small mt-3 mb-0 auth-alt">
             Didn't receive a code?
             <form asp-action="ResendOtp" method="post" class="d-inline">
                 <input type="hidden" name="email" value="@Model.Email" />
                 <input type="hidden" name="purpose" value="@Model.Purpose" />
-                <button type="submit" class="btn btn-secondary-soft btn-sm px-3 ms-1">Resend code</button>
+                <button type="submit" class="btn btn-outline-gold btn-sm px-3 ms-1">Resend code</button>
             </form>
         </div>
         @if (isRegister)
