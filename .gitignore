@@ -7,3 +7,5 @@ studyabroad.db
 wwwroot/sent-emails/
 *.db-shm
 *.db-wal
+
+.report_build/
